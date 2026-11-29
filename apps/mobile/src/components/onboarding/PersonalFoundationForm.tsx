@@ -1,70 +1,67 @@
-import { GradientButton } from '@/components/ui/GradientButton';
-import { useState } from 'react';
+import { GradientButton } from "@/components/ui/GradientButton";
+import { useState } from "react";
+import { useRouter } from "expo-router";
 import {
   Alert,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
-} from 'react-native';
+} from "react-native";
 
-import { useAuth } from '@/providers/AuthProvider';
-import { savePersonalFoundation } from '@/services/profile/profile.service';
-import { useTheme } from '@/theme/ThemeProvider';
+import { useAuth } from "@/providers/AuthProvider";
+import { signOut } from "@/services/auth/auth.service";
+import { savePersonalFoundation } from "@/services/profile/profile.service";
+import { useTheme } from "@/theme/ThemeProvider";
 
-type Gender =
-  | 'Male'
-  | 'Female'
-  | 'Non-binary'
-  | 'Other'
-  | 'Prefer not to say';
+type Gender = "Male" | "Female" | "Non-binary" | "Other" | "Prefer not to say";
 
-type WeightUnit = 'kg' | 'lb';
-type HeightUnit = 'cm' | 'ft';
+type WeightUnit = "kg" | "lb";
+type HeightUnit = "cm" | "ft";
 
 export function PersonalFoundationForm() {
   const { colors, spacing, radius, typography } = useTheme();
+  const router = useRouter();
   const { user } = useAuth();
 
-  const [name, setName] = useState('');
-  const [age, setAge] = useState('');
+  const [name, setName] = useState("");
+  const [age, setAge] = useState("");
   const [gender, setGender] = useState<Gender | null>(null);
 
-  const [height, setHeight] = useState('');
-  const [heightInches, setHeightInches] = useState('');
-  const [heightUnit, setHeightUnit] = useState<HeightUnit>('cm');
+  const [height, setHeight] = useState("");
+  const [heightInches, setHeightInches] = useState("");
+  const [heightUnit, setHeightUnit] = useState<HeightUnit>("cm");
 
-  const [weight, setWeight] = useState('');
-  const [weightUnit, setWeightUnit] = useState<WeightUnit>('kg');
+  const [weight, setWeight] = useState("");
+  const [weightUnit, setWeightUnit] = useState<WeightUnit>("kg");
 
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   const genderOptions: Gender[] = [
-    'Male',
-    'Female',
-    'Non-binary',
-    'Other',
-    'Prefer not to say',
+    "Male",
+    "Female",
+    "Non-binary",
+    "Other",
+    "Prefer not to say",
   ];
 
   const changeHeightUnit = (unit: HeightUnit) => {
     if (unit === heightUnit) return;
 
-    if (height && heightUnit === 'cm' && unit === 'ft') {
+    if (height && heightUnit === "cm" && unit === "ft") {
       const totalInches = Number(height) / 2.54;
       setHeight(String(Math.floor(totalInches / 12)));
-      setHeightInches(
-        String(Math.round((totalInches % 12) * 10) / 10),
-      );
-    } else if (height && heightUnit === 'ft' && unit === 'cm') {
-      const totalInches =
-        Number(height) * 12 + Number(heightInches || 0);
+      setHeightInches(String(Math.round((totalInches % 12) * 10) / 10));
+    } else if (height && heightUnit === "ft" && unit === "cm") {
+      const totalInches = Number(height) * 12 + Number(heightInches || 0);
 
       setHeight(String(Math.round(totalInches * 2.54)));
-      setHeightInches('');
+      setHeightInches("");
     }
 
     setHeightUnit(unit);
@@ -75,7 +72,7 @@ export function PersonalFoundationForm() {
 
     if (weight) {
       const converted =
-        weightUnit === 'kg'
+        weightUnit === "kg"
           ? Number(weight) * 2.20462
           : Number(weight) / 2.20462;
 
@@ -94,12 +91,12 @@ export function PersonalFoundationForm() {
   const handleContinue = async () => {
     if (isSaving) return;
 
-    setError('');
+    setError("");
 
     const trimmedName = name.trim();
 
     if (!trimmedName) {
-      setError('Please enter your preferred name.');
+      setError("Please enter your preferred name.");
       return;
     }
 
@@ -111,35 +108,29 @@ export function PersonalFoundationForm() {
       parsedAge < 13 ||
       parsedAge > 120
     ) {
-      setError('Please enter a valid age between 13 and 120.');
+      setError("Please enter a valid age between 13 and 120.");
       return;
     }
 
     const parsedWeight = Number(weight);
 
-    if (
-      !weight ||
-      !Number.isFinite(parsedWeight) ||
-      parsedWeight <= 0
-    ) {
-      setError('Please enter a valid weight.');
+    if (!weight || !Number.isFinite(parsedWeight) || parsedWeight <= 0) {
+      setError("Please enter a valid weight.");
       return;
     }
 
     const weightKg =
-      weightUnit === 'kg'
-        ? parsedWeight
-        : parsedWeight / 2.20462;
+      weightUnit === "kg" ? parsedWeight : parsedWeight / 2.20462;
 
     if (weightKg < 20 || weightKg > 500) {
-      setError('Please enter a weight within a valid range.');
+      setError("Please enter a weight within a valid range.");
       return;
     }
 
     let heightCm: number | null = null;
 
     if (height) {
-      if (heightUnit === 'cm') {
+      if (heightUnit === "cm") {
         const parsedHeight = Number(height);
 
         if (
@@ -147,7 +138,7 @@ export function PersonalFoundationForm() {
           parsedHeight < 50 ||
           parsedHeight > 300
         ) {
-          setError('Please enter a valid height in centimetres.');
+          setError("Please enter a valid height in centimetres.");
           return;
         }
 
@@ -164,7 +155,7 @@ export function PersonalFoundationForm() {
           inches < 0 ||
           inches > 11
         ) {
-          setError('Please enter a valid height in feet and inches.');
+          setError("Please enter a valid height in feet and inches.");
           return;
         }
 
@@ -173,7 +164,7 @@ export function PersonalFoundationForm() {
     }
 
     if (!user) {
-      setError('Your session has expired. Please sign in again.');
+      setError("Your session has expired. Please sign in again.");
       return;
     }
 
@@ -192,18 +183,29 @@ export function PersonalFoundationForm() {
       await savePersonalFoundation(user.id, profileData);
 
       Alert.alert(
-        'Profile saved!',
-        'Your personal foundation has been saved successfully.',
+        "Profile saved!",
+        "Your personal foundation has been saved successfully.",
       );
     } catch (saveError) {
-      console.error('Profile save error:', saveError);
+      console.error("Profile save error:", saveError);
 
       setError(
-        'We could not save your profile. Please check your connection and try again.',
+        "We could not save your profile. Please check your connection and try again.",
       );
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleSignOut = async () => {
+    const { error } = await signOut();
+
+    if (error) {
+      Alert.alert("Sign out failed", error.message);
+      return;
+    }
+
+    router.replace("/(auth)/login");
   };
 
   const renderUnitButton = <T extends string>(
@@ -217,8 +219,7 @@ export function PersonalFoundationForm() {
       style={[
         styles.unitButton,
         {
-          backgroundColor:
-            selected === label ? colors.primary : colors.surface,
+          backgroundColor: selected === label ? colors.primary : colors.surface,
           borderColor: colors.border,
         },
       ]}
@@ -226,7 +227,7 @@ export function PersonalFoundationForm() {
       <Text
         style={{
           color: selected === label ? colors.textOnPrimary : colors.text,
-          fontWeight: '600',
+          fontWeight: "600",
         }}
       >
         {label}
@@ -235,168 +236,175 @@ export function PersonalFoundationForm() {
   );
 
   return (
-    <ScrollView
-      contentContainerStyle={[
-        styles.container,
-        { backgroundColor: colors.background },
-      ]}
-      keyboardShouldPersistTaps="handled"
+    <KeyboardAvoidingView
+      style={{ flex: 1, backgroundColor: colors.background }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <Text
-        style={[
-          styles.title,
-          { color: colors.text, fontSize: typography.fontSize?.['3xl'] ?? 30 },
+      <ScrollView
+        contentContainerStyle={[
+          styles.container,
+          { backgroundColor: colors.background },
         ]}
+        keyboardShouldPersistTaps="handled"
       >
-        Let's get to know you
-      </Text>
+        <Text
+          style={[
+            styles.title,
+            {
+              color: colors.text,
+              fontSize: typography.fontSize?.["3xl"] ?? 30,
+            },
+          ]}
+        >
+          Let's get to know you
+        </Text>
 
-      <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-        We'll use these details to establish your personal foundation.
-        You can update them later.
-      </Text>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+          We'll use these details to establish your personal foundation. You can
+          update them later.
+        </Text>
 
-      {/* Preferred name */}
-      <Text style={[styles.label, { color: colors.text }]}>
-        What should we call you? *
-      </Text>
+        {/* Preferred name */}
+        <Text style={[styles.label, { color: colors.text }]}>
+          What should we call you? *
+        </Text>
 
-      <TextInput
-        value={name}
-        onChangeText={setName}
-        placeholder="Preferred name"
-        placeholderTextColor={colors.textMuted}
-        style={[styles.input, inputStyle]}
-      />
+        <TextInput
+          value={name}
+          onChangeText={setName}
+          placeholder="Preferred name"
+          placeholderTextColor={colors.textMuted}
+          style={[styles.input, inputStyle]}
+        />
 
-      {/* Age */}
-      <Text style={[styles.label, { color: colors.text }]}>
-        Age *
-      </Text>
+        {/* Age */}
+        <Text style={[styles.label, { color: colors.text }]}>Age *</Text>
 
-      <TextInput
-        value={age}
-        onChangeText={setAge}
-        placeholder="Your age"
-        placeholderTextColor={colors.textMuted}
-        keyboardType="numeric"
-        style={[styles.input, inputStyle]}
-      />
+        <TextInput
+          value={age}
+          onChangeText={setAge}
+          placeholder="Your age"
+          placeholderTextColor={colors.textMuted}
+          keyboardType="numeric"
+          style={[styles.input, inputStyle]}
+        />
 
-      {/* Gender */}
-      <Text style={[styles.label, { color: colors.text }]}>
-        Gender
-      </Text>
+        {/* Gender */}
+        <Text style={[styles.label, { color: colors.text }]}>Gender</Text>
 
-      <View style={styles.optionsContainer}>
-        {genderOptions.map((option) => (
-          <Pressable
-            key={option}
-            onPress={() =>
-              setGender(gender === option ? null : option)
-            }
-            style={[
-              styles.genderButton,
-              {
-                backgroundColor:
-                  gender === option ? colors.primary : colors.surface,
-                borderColor: colors.border,
-              },
-            ]}
-          >
-            <Text
-              style={{
-                color:
-                  gender === option ? colors.textOnPrimary : colors.text,
-              }}
+        <View style={styles.optionsContainer}>
+          {genderOptions.map((option) => (
+            <Pressable
+              key={option}
+              onPress={() => setGender(gender === option ? null : option)}
+              style={[
+                styles.genderButton,
+                {
+                  backgroundColor:
+                    gender === option ? colors.primary : colors.surface,
+                  borderColor: colors.border,
+                },
+              ]}
             >
-              {option}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-
-      {/* Height */}
-      <Text style={[styles.label, { color: colors.text }]}>
-        Height
-      </Text>
-
-      <View style={styles.row}>
-        <View style={{ flex: 1 }}>
-          <TextInput
-            value={height}
-            onChangeText={setHeight}
-            placeholder={heightUnit === 'cm' ? 'Height in cm' : 'Feet'}
-            placeholderTextColor={colors.textMuted}
-            keyboardType="numeric"
-            style={[styles.input, inputStyle]}
-          />
+              <Text
+                style={{
+                  color: gender === option ? colors.textOnPrimary : colors.text,
+                }}
+              >
+                {option}
+              </Text>
+            </Pressable>
+          ))}
         </View>
 
-        {heightUnit === 'ft' && (
+        {/* Height */}
+        <Text style={[styles.label, { color: colors.text }]}>Height</Text>
+
+        <View style={styles.row}>
           <View style={{ flex: 1 }}>
             <TextInput
-              value={heightInches}
-              onChangeText={setHeightInches}
-              placeholder="Inches"
+              value={height}
+              onChangeText={setHeight}
+              placeholder={heightUnit === "cm" ? "Height in cm" : "Feet"}
               placeholderTextColor={colors.textMuted}
               keyboardType="numeric"
               style={[styles.input, inputStyle]}
             />
           </View>
-        )}
-      </View>
 
-      <View style={styles.unitRow}>
-        {renderUnitButton('cm', heightUnit, changeHeightUnit)}
-        {renderUnitButton('ft', heightUnit, changeHeightUnit)}
-      </View>
+          {heightUnit === "ft" && (
+            <View style={{ flex: 1 }}>
+              <TextInput
+                value={heightInches}
+                onChangeText={setHeightInches}
+                placeholder="Inches"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="numeric"
+                style={[styles.input, inputStyle]}
+              />
+            </View>
+          )}
+        </View>
 
-      {/* Weight */}
-      <Text style={[styles.label, { color: colors.text }]}>
-        Weight *
-      </Text>
+        <View style={styles.unitRow}>
+          {renderUnitButton("cm", heightUnit, changeHeightUnit)}
+          {renderUnitButton("ft", heightUnit, changeHeightUnit)}
+        </View>
 
-      <TextInput
-        value={weight}
-        onChangeText={setWeight}
-        placeholder={`Weight in ${weightUnit}`}
-        placeholderTextColor={colors.textMuted}
-        keyboardType="decimal-pad"
-        style={[styles.input, inputStyle]}
-      />
+        {/* Weight */}
+        <Text style={[styles.label, { color: colors.text }]}>Weight *</Text>
 
-      <View style={styles.unitRow}>
-        {renderUnitButton('kg', weightUnit, changeWeightUnit)}
-        {renderUnitButton('lb', weightUnit, changeWeightUnit)}
-      </View>
+        <TextInput
+          value={weight}
+          onChangeText={setWeight}
+          placeholder={`Weight in ${weightUnit}`}
+          placeholderTextColor={colors.textMuted}
+          keyboardType="decimal-pad"
+          style={[styles.input, inputStyle]}
+        />
 
-      <Text style={[styles.helperText, { color: colors.textMuted }]}>
-        Your weight is required for establishing certain physical
-        baselines. It isn't a judgment of your progress or worth.
-      </Text>
+        <View style={styles.unitRow}>
+          {renderUnitButton("kg", weightUnit, changeWeightUnit)}
+          {renderUnitButton("lb", weightUnit, changeWeightUnit)}
+        </View>
 
-      {/* Validation error */}
-      {error !== '' && (
-        <Text style={[styles.error, { color: colors.error }]}>
-          {error}
+        <Text style={[styles.helperText, { color: colors.textMuted }]}>
+          Your weight is required for establishing certain physical baselines.
+          It isn't a judgment of your progress or worth.
         </Text>
-      )}
 
-      
-      {/* Continue */}
-      <GradientButton
-        title="Continue"
-        onPress={handleContinue}
-        loading={isSaving}
-        style={{ marginTop: spacing.lg }}
-      />
+        {/* Validation error */}
+        {error !== "" && (
+          <Text style={[styles.error, { color: colors.error }]}>{error}</Text>
+        )}
 
+        {/* Continue */}
+        <GradientButton
+          title="Continue"
+          onPress={handleContinue}
+          loading={isSaving}
+          style={{ marginTop: spacing.lg }}
+        />
 
-      <Text style={[styles.footer, { color: colors.textMuted }]}>
-        Stage 1 of your personal foundation
-      </Text>
-    </ScrollView>
+        {/* Temporary sign-out button */}
+        <Pressable
+          onPress={handleSignOut}
+          style={{
+            marginTop: spacing.xl,
+            alignItems: "center",
+            paddingVertical: spacing.md,
+          }}
+        >
+          <Text style={{ color: colors.error, fontWeight: "600" }}>
+            Sign out
+          </Text>
+        </Pressable>
+
+        <Text style={[styles.footer, { color: colors.textMuted }]}>
+          Stage 1 of your personal foundation
+        </Text>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -407,7 +415,7 @@ const styles = StyleSheet.create({
     paddingBottom: 48,
   },
   title: {
-    fontWeight: '700',
+    fontWeight: "700",
     marginBottom: 12,
   },
   subtitle: {
@@ -417,7 +425,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
     marginBottom: 10,
     marginTop: 18,
   },
@@ -430,8 +438,8 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   optionsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
   },
   genderButton: {
@@ -442,11 +450,11 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   row: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 12,
   },
   unitRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
     marginTop: 4,
   },
@@ -464,10 +472,10 @@ const styles = StyleSheet.create({
   error: {
     marginTop: 16,
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   footer: {
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: 20,
     fontSize: 13,
   },

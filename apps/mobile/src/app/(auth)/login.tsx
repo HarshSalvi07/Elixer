@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -19,6 +20,7 @@ export default function LoginScreen() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -39,6 +41,7 @@ export default function LoginScreen() {
         setError(error.message);
         return;
       }
+      router.replace("/(onboarding)/personal-foundation");
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -49,9 +52,13 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       style={[styles.container, { backgroundColor: colors.background }]}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <View style={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
         <View style={styles.heading}>
           <Text
             style={[
@@ -82,6 +89,7 @@ export default function LoginScreen() {
         </View>
 
         <View style={styles.form}>
+          {/* Email */}
           <View style={styles.field}>
             <Text style={[styles.label, { color: colors.text }]}>Email</Text>
 
@@ -94,6 +102,7 @@ export default function LoginScreen() {
               autoCapitalize="none"
               autoCorrect={false}
               textContentType="emailAddress"
+              returnKeyType="next"
               style={[
                 styles.input,
                 {
@@ -106,32 +115,52 @@ export default function LoginScreen() {
             />
           </View>
 
+          {/* Password */}
           <View style={styles.field}>
             <Text style={[styles.label, { color: colors.text }]}>Password</Text>
 
-            <TextInput
-              value={password}
-              onChangeText={setPassword}
-              placeholder="Enter your password"
-              placeholderTextColor={colors.textMuted}
-              secureTextEntry
-              textContentType="password"
+            <View
               style={[
-                styles.input,
+                styles.passwordContainer,
                 {
-                  color: colors.text,
                   backgroundColor: colors.surface,
                   borderColor: colors.border,
                   borderRadius: radius.md,
                 },
               ]}
-            />
+            >
+              <TextInput
+                value={password}
+                onChangeText={setPassword}
+                placeholder="Enter your password"
+                placeholderTextColor={colors.textMuted}
+                secureTextEntry={!showPassword}
+                textContentType="password"
+                autoCapitalize="none"
+                style={[styles.passwordInput, { color: colors.text }]}
+              />
+
+              <Pressable
+                onPress={() => setShowPassword((previous) => !previous)}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  showPassword ? "Hide password" : "Show password"
+                }
+              >
+                <Text style={[styles.toggleText, { color: colors.primary }]}>
+                  {showPassword ? "Hide" : "Show"}
+                </Text>
+              </Pressable>
+            </View>
           </View>
 
+          {/* Error */}
           {error ? (
             <Text style={[styles.error, { color: colors.error }]}>{error}</Text>
           ) : null}
 
+          {/* Sign in */}
           <Pressable
             onPress={handleLogin}
             disabled={loading}
@@ -151,6 +180,7 @@ export default function LoginScreen() {
             )}
           </Pressable>
 
+          {/* Signup link */}
           <Pressable
             onPress={() => router.push("/(auth)/signup")}
             style={styles.linkButton}
@@ -160,7 +190,7 @@ export default function LoginScreen() {
             </Text>
           </Pressable>
         </View>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -170,9 +200,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: "center",
     paddingHorizontal: 24,
+    paddingVertical: 32,
   },
   heading: {
     marginBottom: 32,
@@ -199,6 +230,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
+  },
+  passwordContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    paddingHorizontal: 16,
+  },
+  passwordInput: {
+    flex: 1,
+    paddingVertical: 14,
+    fontSize: 16,
+  },
+  toggleText: {
+    fontSize: 14,
+    fontWeight: "600",
+    paddingLeft: 12,
   },
   error: {
     fontSize: 14,
