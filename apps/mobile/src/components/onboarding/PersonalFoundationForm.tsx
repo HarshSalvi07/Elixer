@@ -3,16 +3,14 @@ import { useState } from "react";
 import { useRouter } from "expo-router";
 import {
   Alert,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
 
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { useAuth } from "@/providers/AuthProvider";
 import { signOut } from "@/services/auth/auth.service";
 import { savePersonalFoundation } from "@/services/profile/profile.service";
@@ -236,16 +234,15 @@ export function PersonalFoundationForm() {
   );
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <ScrollView
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <KeyboardAwareScrollView
+        enableOnAndroid
+        extraScrollHeight={30}
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.container,
           { backgroundColor: colors.background },
         ]}
-        keyboardShouldPersistTaps="handled"
       >
         <Text
           style={[
@@ -403,8 +400,8 @@ export function PersonalFoundationForm() {
         <Text style={[styles.footer, { color: colors.textMuted }]}>
           Stage 1 of your personal foundation
         </Text>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+    </View>
   );
 }
 
