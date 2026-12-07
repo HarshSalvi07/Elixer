@@ -179,10 +179,8 @@ export function PersonalFoundationForm() {
 
     try {
       await savePersonalFoundation(user.id, profileData);
-
-      Alert.alert(
-        "Profile saved!",
-        "Your personal foundation has been saved successfully.",
+      router.replace(
+        "/(onboarding)/poi-selection" as unknown as Parameters<typeof router.replace>[0],
       );
     } catch (saveError) {
       console.error("Profile save error:", saveError);
