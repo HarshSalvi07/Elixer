@@ -12,3 +12,4 @@ venv/
 !.env.example
 *.log
 .DS_Store
+supabase/.temp/
