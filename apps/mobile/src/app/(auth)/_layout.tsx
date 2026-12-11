@@ -1,8 +1,12 @@
 import { Redirect, Stack } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
 import { useAuth } from '@/providers/AuthProvider';
+import { useTheme } from '@/theme/ThemeProvider';
 
 export default function AuthLayout() {
   const { session, loading } = useAuth();
+  const { colors } = useTheme();
 
   if (loading) {
     return null;
@@ -12,5 +16,12 @@ export default function AuthLayout() {
     return <Redirect href="/(tabs)" />;
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      style={{ flex: 1, backgroundColor: colors.background }}
+    >
+      <Stack screenOptions={{ headerShown: false }} />
+    </SafeAreaView>
+  );
 }

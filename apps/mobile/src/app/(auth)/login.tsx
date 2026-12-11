@@ -39,7 +39,7 @@ export default function LoginScreen() {
         setError(error.message);
         return;
       }
-      router.replace("/(onboarding)/personal-foundation");
+      router.replace("/");
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
