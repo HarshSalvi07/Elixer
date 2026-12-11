@@ -1,4 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
+
+import { TabScreenContainer } from '@/components/shared/tab-screen-container';
 import { useTheme } from '@/theme/ThemeProvider';
 
 type PlaceholderScreenProps = {
@@ -13,15 +15,7 @@ export function PlaceholderScreen({
   const { colors, spacing, radius, typography } = useTheme();
 
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          backgroundColor: colors.background,
-          padding: spacing['2xl'],
-        },
-      ]}
-    >
+    <TabScreenContainer>
       <View
         style={[
           styles.card,
@@ -58,14 +52,11 @@ export function PlaceholderScreen({
           {description}
         </Text>
       </View>
-    </View>
+    </TabScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   card: {
     borderWidth: 1,
   },
