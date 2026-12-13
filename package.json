@@ -12,7 +12,7 @@
     "packages/*"
   ],
   "scripts": {
-    "test": "echo \"No tests configured yet\""
+    "test": "npm run test --workspace @elixer/mobile"
   },
   "devDependencies": {
     "typescript": "^6.0.3"
