@@ -12,9 +12,10 @@
     "packages/*"
   ],
   "scripts": {
-    "test": "echo \"No tests configured yet\""
+    "test": "vitest"
   },
   "devDependencies": {
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }
