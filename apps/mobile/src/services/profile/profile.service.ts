@@ -43,27 +43,33 @@ export async function updateOnboardingStage(
   stage: number,
 ): Promise<void> {
   const existing = await getUserProfile(userId);
-  const nextStage = Math.max(existing?.completed_stage ?? 0, stage);
 
   if (!existing) {
-    // Profile should exist after Phase 1; do not create partial profile rows.
-    return;
+    throw new Error('Your profile could not be found. Please try again.');
   }
+
+  const nextStage = Math.max(existing.completed_stage, stage);
 
   if (nextStage === existing.completed_stage) {
     return;
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('user_profiles')
     .update({
       completed_stage: nextStage,
       updated_at: new Date().toISOString(),
     })
-    .eq('user_id', userId);
+    .eq('user_id', userId)
+    .select('completed_stage')
+    .single();
 
   if (error) {
     throw error;
+  }
+
+  if ((data as Pick<UserProfile, 'completed_stage'> | null)?.completed_stage !== nextStage) {
+    throw new Error('We could not confirm your onboarding progress was saved. Please try again.');
   }
 }
 

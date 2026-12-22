@@ -15,6 +15,7 @@ import {
   sleepDurationMinutes,
   sumIntervals,
 } from './capacity.time';
+import { variableCommitmentWeeklyMinutes } from './capacity.scheduleEditing';
 
 const WEEK_MINUTES = 7 * 24 * 60;
 
@@ -58,7 +59,7 @@ function workStudyIntervals(commitments: WorkStudyCommitment[]): Interval[] {
       continue;
     }
 
-    // Variable: no fixed block times; counted via weekly hours (not intervals) to avoid guessing.
+    // Variable: no fixed block times; counted via weekly total (not intervals) to avoid guessing.
   }
 
   return mergeIntervals(intervals);
@@ -68,9 +69,8 @@ function variableWorkStudyMinutes(commitments: WorkStudyCommitment[]): number {
   let total = 0;
   for (const commitment of commitments) {
     if (commitment.mode !== 'variable') continue;
-    const hours = parseNonNegativeNumber(commitment.variableWeeklyHours);
-    if (hours === null) continue;
-    total += hours * 60;
+    const weeklyMinutes = variableCommitmentWeeklyMinutes(commitment);
+    if (weeklyMinutes !== null) total += weeklyMinutes;
   }
   return total;
 }
@@ -195,6 +195,16 @@ export function recalculateAvailabilityKeepingConfirmation(
       notes: previous.notes,
     };
   }
+  return { ...next, notes: previous.notes };
+}
+
+export function recalculateAvailabilityAfterUpstreamEdit(
+  previous: AvailabilityAssessment,
+  workStudy: WorkStudyCommitment[],
+  responsibilities: EssentialResponsibility[],
+  sleepRecovery: SleepRecoveryEnergy,
+): AvailabilityAssessment {
+  const next = calculateAvailability(workStudy, responsibilities, sleepRecovery);
   return { ...next, notes: previous.notes };
 }
 

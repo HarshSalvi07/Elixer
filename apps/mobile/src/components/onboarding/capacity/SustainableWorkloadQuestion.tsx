@@ -1,39 +1,45 @@
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, Pressable, View } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
 import type { SustainableWorkload } from '@/services/capacity/capacity.types';
 import { SUSTAINABILITY_OPTIONS } from '@/services/capacity/capacity.types';
+import { PROTECTED_DISCRETIONARY_RESERVE_MINUTES } from '@/services/capacity/capacity.sustainability';
+import { minutesToHoursLabel } from '@/services/capacity/capacity.time';
 
 type Props = {
   value: SustainableWorkload;
+  sustainableMinutes: number | null;
   onChange: (next: SustainableWorkload) => void;
 };
 
-export function SustainableWorkloadQuestion({ value, onChange }: Props) {
+export function SustainableWorkloadQuestion({ value, sustainableMinutes, onChange }: Props) {
   const { colors, spacing, radius, typography } = useTheme();
-  const inputStyle = {
-    backgroundColor: colors.surfaceSecondary,
-    color: colors.text,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderWidth: 1,
-    fontSize: typography.fontSize.sm,
-  };
 
   return (
     <View style={{ gap: spacing.lg }}>
-      <View style={{ gap: spacing.xs }}>
-        <Text style={{ color: colors.text, fontWeight: '600' }}>Additional hours per week for personal development</Text>
-        <TextInput
-          value={value.additionalWeeklyHours}
-          onChangeText={(additionalWeeklyHours) => onChange({ ...value, additionalWeeklyHours })}
-          placeholder="e.g. 5"
-          placeholderTextColor={colors.textMuted}
-          keyboardType="numeric"
-          style={inputStyle}
-        />
+      <View
+        style={{
+          backgroundColor: colors.surfaceSecondary,
+          borderColor: colors.border,
+          borderRadius: radius.md,
+          borderWidth: 1,
+          padding: spacing.lg,
+          gap: spacing.xs,
+        }}
+      >
+        <Text style={{ color: colors.text, fontWeight: '700' }}>Additional hours per week for personal development</Text>
+        {sustainableMinutes === null ? (
+          <Text style={{ color: colors.textSecondary, fontSize: typography.fontSize.sm }}>
+            Confirm your available time to calculate your sustainable workload.
+          </Text>
+        ) : (
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: typography.fontSize['2xl'] }}>
+            {minutesToHoursLabel(sustainableMinutes)} / week
+          </Text>
+        )}
+        <Text style={{ color: colors.textSecondary, fontSize: typography.fontSize.sm, lineHeight: typography.lineHeight.sm }}>
+          Calculated automatically from your confirmed available time after protecting {minutesToHoursLabel(PROTECTED_DISCRETIONARY_RESERVE_MINUTES)} per week for discretionary time.
+        </Text>
       </View>
 
       <View style={{ gap: spacing.sm }}>

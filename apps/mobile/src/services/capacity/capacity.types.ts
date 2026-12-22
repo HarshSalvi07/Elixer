@@ -37,7 +37,8 @@ export type WorkStudyCommitment = {
   label: string;
   mode: ScheduleMode;
   daySchedules: DayCommitmentSchedule[];
-  variableWeeklyHours: string; // user-entered; stored as string for draft friendliness
+  variableWeeklyHours: string; // legacy user-entered weekly hours; stored as string for draft friendliness
+  variableMinutesPerOccurrence?: string; // per-occurrence minutes; present switches variable mode to day-based calculation
   variableKnownDays: DayOfWeek[];
   variableKnownTimesNote: string;
   notes: string;

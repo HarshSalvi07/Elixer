@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { DurationWheelPicker } from '@/components/ui/WheelPicker';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { DayOfWeek, EssentialResponsibility, ResponsibilityFrequency, ResponsibilityType } from '@/services/capacity/capacity.types';
 import { DAYS_OF_WEEK } from '@/services/capacity/capacity.types';
@@ -145,14 +146,23 @@ export function ResponsibilitiesQuestion({ value, hasNone, onChange, onHasNoneCh
                 </View>
               ) : null}
 
-              <TextInput
-                value={item.approximateMinutesPerOccurrence}
-                onChangeText={(v) => update(item.id, { approximateMinutesPerOccurrence: v })}
-                placeholder="Approx minutes per occurrence (e.g. 45)"
-                placeholderTextColor={colors.textMuted}
-                keyboardType="numeric"
-                style={inputStyle}
-              />
+              <View style={{ gap: spacing.xs }}>
+                <Text style={{ color: colors.text, fontWeight: '600', fontSize: typography.fontSize.sm }}>
+                  Time per occurrence
+                </Text>
+                <DurationWheelPicker
+                  value={item.approximateMinutesPerOccurrence}
+                  onChange={(approximateMinutesPerOccurrence) =>
+                    update(item.id, { approximateMinutesPerOccurrence })
+                  }
+                  minMinutes={1}
+                />
+                {item.approximateMinutesPerOccurrence.trim() === '' ? (
+                  <Text style={{ color: colors.textMuted, fontSize: typography.fontSize.xs }}>
+                    Choose how long this usually takes.
+                  </Text>
+                ) : null}
+              </View>
             </View>
           ))}
 

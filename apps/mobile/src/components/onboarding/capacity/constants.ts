@@ -41,6 +41,7 @@ export function emptyCommitment(type: WorkStudyCommitment['type'] = 'work'): Wor
     mode: 'fixed',
     daySchedules: emptyDaySchedules(),
     variableWeeklyHours: '',
+    variableMinutesPerOccurrence: '',
     variableKnownDays: [],
     variableKnownTimesNote: '',
     notes: '',
