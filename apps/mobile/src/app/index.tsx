@@ -7,6 +7,9 @@ import { useAuth } from '@/providers/AuthProvider';
 import { getUserProfile } from '@/services/profile/profile.service';
 import { getCapacityAssessment } from '@/services/capacity/capacity.service';
 import { getUserPOISelections } from '@/services/poi/poi.service';
+import { getActiveCapacityEvaluationApproval } from '@/services/capacity-evaluation/capacityEvaluationApproval.service';
+import { buildPoiSelectionFingerprint } from '@/services/capacity-evaluation/poiSelectionFingerprint';
+import { resolveOnboardingRootRoute } from '@/services/capacity-evaluation/phase5Welcome';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export default function Index() {
@@ -44,29 +47,27 @@ export default function Index() {
       const stage = profile?.completed_stage ?? 0;
       const hasPoiSelections = poiSelections.length > 0;
 
-      // 1) Completed assessment -> dashboard.
+      let hasCurrentApproval = false;
       if (assessment?.status === 'completed') {
-        setRoute('/(tabs)' as Href);
-        return;
+        const activeApproval = await getActiveCapacityEvaluationApproval(session.user.id);
+        const currentFingerprint = buildPoiSelectionFingerprint(poiSelections).fingerprint;
+        hasCurrentApproval =
+          !!activeApproval &&
+          activeApproval.is_active &&
+          activeApproval.capacity_assessment_updated_at === assessment.updated_at &&
+          activeApproval.poi_selection_fingerprint === currentFingerprint;
       }
 
-      // 2) Any existing non-completed assessment (draft) -> Phase 3, regardless of stage.
-      if (assessment) {
-        setRoute('/(onboarding)/capacity-assessment' as Href);
-        return;
-      }
-
-      // 3) No assessment exists -> preserve intended onboarding progression (no backward moves).
-      if (stage >= 2) {
-        setRoute('/(onboarding)/capacity-assessment' as Href);
-        return;
-      }
-      if (stage >= 1) {
-        // Existing users may have completed POI selection before stage 2 was tracked.
-        setRoute(hasPoiSelections ? '/(onboarding)/capacity-assessment' as Href : '/(onboarding)/poi-selection' as Href);
-        return;
-      }
-      setRoute('/(onboarding)/personal-foundation' as Href);
+      setRoute(
+        resolveOnboardingRootRoute({
+          assessmentStatus:
+            assessment?.status === 'completed' ? 'completed' : assessment ? 'draft' : null,
+          completedStage: stage,
+          hasCurrentApproval,
+          hasPoiSelections,
+        }) as Href,
+      );
+      return;
     } catch (error) {
       console.error('Onboarding resume route error:', error);
       if (active()) {
