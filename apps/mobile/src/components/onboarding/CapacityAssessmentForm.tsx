@@ -8,7 +8,8 @@ import { GradientButton } from '@/components/ui/GradientButton';
 import { useAuth } from '@/providers/AuthProvider';
 import { isOnboardingPreview, ONBOARDING_PREVIEW_BANNER } from '@/lib/onboarding-preview';
 import { getCapacityAssessment, upsertCapacityAssessment } from '@/services/capacity/capacity.service';
-import { calculateAvailability, hasAvailabilityInputs, recalculateAvailabilityKeepingConfirmation } from '@/services/capacity/capacity.availability';
+import { hasAvailabilityInputs, recalculateAvailabilityAfterUpstreamEdit, recalculateAvailabilityKeepingConfirmation } from '@/services/capacity/capacity.availability';
+import { applyAutomaticSustainability, buildCapacityAssessmentInput, calculateSustainableEstimate } from '@/services/capacity/capacity.sustainability';
 import { isValidTime, parseNonNegativeNumber } from '@/services/capacity/capacity.time';
 import type {
   AvailabilityAssessment,
@@ -74,7 +75,6 @@ function hasMeaningfulDraft(input: {
     input.sleepRecovery.recoveryActivities.trim() !== '' ||
     Object.values(input.sleepRecovery.energy).some((v) => v !== '') ||
     input.availability.confirmedWeeklyMinutes !== null ||
-    input.sustainable.additionalWeeklyHours.trim() !== '' ||
     input.sustainable.sustainabilityRating !== '' ||
     input.multitasking !== null
   );
@@ -99,7 +99,7 @@ function validateStep(
         if (enabled.length === 0) return `Select at least one day for ${c.type} commitment${c.label ? ` "${c.label}"` : ''}, or remove it.`;
         for (const d of enabled) {
           if (!isValidTime(d.startTime) || !isValidTime(d.endTime)) {
-            return `Enter valid start/end times (HH:MM) for ${c.label || c.type} on ${d.day}.`;
+            return `Choose start and end times for ${c.label || c.type} on ${d.day}.`;
           }
           const [sh, sm] = d.startTime.split(':').map(Number);
           const [eh, em] = d.endTime.split(':').map(Number);
@@ -114,6 +114,15 @@ function validateStep(
               return `Overnight end time must be earlier than start time (next day) for ${c.label || c.type} on ${d.day}.`;
             }
           }
+        }
+      } else if (c.variableMinutesPerOccurrence !== undefined) {
+        const mins = parseNonNegativeNumber(c.variableMinutesPerOccurrence);
+        if (mins === null) {
+          return `Choose time per occurrence for variable ${c.type} commitment${c.label ? ` "${c.label}"` : ''}.`;
+        }
+        if (mins > 24 * 60) return 'Variable time per occurrence must be 24 hours or less.';
+        if (c.variableKnownDays.length === 0) {
+          return `Select at least one day for variable ${c.type} commitment${c.label ? ` "${c.label}"` : ''}.`;
         }
       } else {
         const hours = parseNonNegativeNumber(c.variableWeeklyHours);
@@ -134,7 +143,7 @@ function validateStep(
     if (!state.hasNoResponsibilities) {
       for (const r of state.responsibilities) {
         const mins = parseNonNegativeNumber(r.approximateMinutesPerOccurrence);
-        if (mins === null || mins <= 0) return 'Enter approximate minutes per occurrence for each responsibility.';
+        if (mins === null || mins <= 0) return 'Choose how long each responsibility usually takes.';
         if (r.frequency === 'custom' && r.days.length === 0) return 'Select at least one day for custom-frequency responsibilities.';
       }
     }
@@ -144,13 +153,13 @@ function validateStep(
     for (const day of DAYS_OF_WEEK) {
       const s = state.sleepRecovery.sleepByDay[day];
       if (!s || !isValidTime(s.bedtime) || !isValidTime(s.wakeTime)) {
-        return `Enter valid bedtime and wake-up time for ${day} (HH:MM).`;
+        return `Choose a bedtime and wake-up time for ${day}.`;
       }
     }
     const recovery = state.sleepRecovery.recoveryMinutesPerDay.trim();
     if (recovery) {
       const mins = parseNonNegativeNumber(recovery);
-      if (mins === null || mins > 24 * 60) return 'Recovery minutes per day must be a valid number between 0 and 1440.';
+      if (mins === null || mins > 24 * 60) return 'Recovery time per day must be between 0 and 24 hours.';
     }
     const energyValues = Object.values(state.sleepRecovery.energy);
     if (energyValues.some((v) => !v)) return 'Select an energy level for morning, afternoon, evening and night.';
@@ -158,17 +167,16 @@ function validateStep(
 
   if (step === 4) {
     if (state.availability.confirmedWeeklyMinutes === null) {
-      return 'Review the estimate and confirm your available weekly time (you can adjust it).';
+      return 'Available time has not been calculated yet. Review your earlier answers and try again.';
     }
     if (state.availability.confirmedWeeklyMinutes < 0 || state.availability.confirmedWeeklyMinutes > 168 * 60) {
-      return 'Confirmed available time must be between 0 and 168 hours per week.';
+      return 'Available time must be between 0 and 168 hours per week.';
     }
   }
 
   if (step === 5) {
-    const hours = parseNonNegativeNumber(state.sustainable.additionalWeeklyHours);
-    if (hours === null) return 'Enter how many additional hours per week you can sustainably dedicate.';
-    if (hours > 168) return 'Additional weekly hours must be 168 or less.';
+    const estimate = calculateSustainableEstimate(state.availability.confirmedWeeklyMinutes);
+    if (!estimate.ok) return estimate.message;
     if (!state.sustainable.sustainabilityRating) return 'Select how sustainable this feels.';
   }
 
@@ -188,11 +196,7 @@ function assessmentToState(assessment: CapacityAssessment) {
   return {
     workStudy: (assessment.work_study_commitments ?? []) as WorkStudyCommitment[],
     responsibilities: (assessment.essential_responsibilities ?? []) as EssentialResponsibility[],
-    hasNoResponsibilities:
-      (assessment.essential_responsibilities ?? []).length === 0 &&
-      assessment.status !== 'draft'
-        ? false
-        : (assessment.essential_responsibilities ?? []).length === 0,
+    hasNoResponsibilities: (assessment.essential_responsibilities ?? []).length === 0,
     sleepRecovery: {
       ...emptySleepRecoveryEnergy(),
       ...sleepRecovery,
@@ -221,6 +225,7 @@ export function CapacityAssessmentForm() {
   const [error, setError] = useState('');
   const [loadedStatus, setLoadedStatus] = useState<CapacityAssessment['status'] | null>(null);
   const [loadedCompletedAt, setLoadedCompletedAt] = useState<string | null>(null);
+  const [loadedTimezone, setLoadedTimezone] = useState<string | null>(null);
 
   const [workStudy, setWorkStudy] = useState<WorkStudyCommitment[]>([]);
   const [responsibilities, setResponsibilities] = useState<EssentialResponsibility[]>([]);
@@ -229,6 +234,7 @@ export function CapacityAssessmentForm() {
   const [availability, setAvailability] = useState<AvailabilityAssessment>(defaultAvailability());
   const [sustainable, setSustainable] = useState<SustainableWorkload>(defaultSustainable());
   const [multitasking, setMultitasking] = useState<number | null>(null);
+  const [upstreamChanged, setUpstreamChanged] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -255,6 +261,8 @@ export function CapacityAssessmentForm() {
           setMultitasking(hydrated.multitasking);
           setLoadedStatus(existing.status);
           setLoadedCompletedAt(existing.completed_at ?? null);
+          setLoadedTimezone(existing.timezone ?? null);
+          setUpstreamChanged(false);
         }
       } catch (e) {
         console.error('Capacity assessment load error:', e);
@@ -273,28 +281,69 @@ export function CapacityAssessmentForm() {
   const canGoNext = step < 6;
 
   const currentPayload = useMemo(
-    () => ({
-      work_study_commitments: workStudy,
-      essential_responsibilities: hasNoResponsibilities ? [] : responsibilities,
-      sleep_recovery_energy: sleepRecovery,
+    () =>
+      buildCapacityAssessmentInput({
+        timezone: loadedTimezone,
+        workStudy,
+        responsibilities: hasNoResponsibilities ? [] : responsibilities,
+        sleepRecovery,
+        availability,
+        sustainable,
+        multitasking,
+      }),
+    [
+      loadedTimezone,
+      workStudy,
+      responsibilities,
+      hasNoResponsibilities,
+      sleepRecovery,
       availability,
-      sustainable_workload: sustainable,
-      multitasking_rating: multitasking,
-      timezone: null as string | null,
-    }),
-    [workStudy, responsibilities, hasNoResponsibilities, sleepRecovery, availability, sustainable, multitasking],
+      sustainable,
+      multitasking,
+    ],
   );
 
-  const handleRecalculate = () => {
-    setAvailability((prev) =>
-      recalculateAvailabilityKeepingConfirmation(prev, workStudy, hasNoResponsibilities ? [] : responsibilities, sleepRecovery),
-    );
+  const recalculateAvailabilityForState = (
+    previous: AvailabilityAssessment,
+    refreshConfirmation: boolean,
+  ) => {
+    const currentResponsibilities = hasNoResponsibilities ? [] : responsibilities;
+    return refreshConfirmation
+      ? recalculateAvailabilityAfterUpstreamEdit(previous, workStudy, currentResponsibilities, sleepRecovery)
+      : recalculateAvailabilityKeepingConfirmation(previous, workStudy, currentResponsibilities, sleepRecovery);
   };
 
-  const buildPayload = (nextAvailability: AvailabilityAssessment) => ({
-    ...currentPayload,
-    availability: nextAvailability,
-  });
+  const changeWorkStudy = (next: WorkStudyCommitment[]) => {
+    setWorkStudy(next);
+    setUpstreamChanged(true);
+  };
+
+  const changeResponsibilities = (next: EssentialResponsibility[]) => {
+    setResponsibilities(next);
+    setUpstreamChanged(true);
+  };
+
+  const changeHasNoResponsibilities = (next: boolean) => {
+    setHasNoResponsibilities(next);
+    setUpstreamChanged(true);
+  };
+
+  const changeSleepRecovery = (next: SleepRecoveryEnergy) => {
+    setSleepRecovery(next);
+    setUpstreamChanged(true);
+  };
+
+  const buildPayload = (nextAvailability: AvailabilityAssessment) =>
+    applyAutomaticSustainability({
+      ...currentPayload,
+      availability: nextAvailability,
+    });
+
+  const sustainabilityEstimate = calculateSustainableEstimate(availability.confirmedWeeklyMinutes);
+  const sustainableForDisplay = {
+    ...sustainable,
+    additionalWeeklyHours: sustainabilityEstimate.ok ? sustainabilityEstimate.additionalWeeklyHours : '',
+  };
 
   const saveDraftRecord = async (nextAvailability: AvailabilityAssessment) => {
     if (!userId) return;
@@ -335,10 +384,12 @@ export function CapacityAssessmentForm() {
     const persistDraft = async () => {
       setIsSavingDraft(true);
       try {
-        const nextAvailability = hasAvailabilityInputs(sleepRecovery.sleepByDay)
-          ? recalculateAvailabilityKeepingConfirmation(availability, workStudy, hasNoResponsibilities ? [] : responsibilities, sleepRecovery)
+        const hasAvailability = hasAvailabilityInputs(sleepRecovery.sleepByDay);
+        const nextAvailability = hasAvailability
+          ? recalculateAvailabilityForState(availability, upstreamChanged)
           : availability;
         setAvailability(nextAvailability);
+        if (hasAvailability) setUpstreamChanged(false);
         await saveDraftRecord(nextAvailability);
         Alert.alert('Draft saved', 'Your assessment draft has been saved. You can resume later.');
       } catch (e) {
@@ -373,7 +424,8 @@ export function CapacityAssessmentForm() {
     setError('');
     if (step === 3) {
       // Auto-calculate when leaving sleep/recovery step.
-      setAvailability((prev) => recalculateAvailabilityKeepingConfirmation(prev, workStudy, hasNoResponsibilities ? [] : responsibilities, sleepRecovery));
+      setAvailability((prev) => recalculateAvailabilityForState(prev, upstreamChanged));
+      if (upstreamChanged) setUpstreamChanged(false);
     }
     if (canGoNext) setStep((s) => (s + 1) as Step);
   };
@@ -385,8 +437,17 @@ export function CapacityAssessmentForm() {
 
   const completeAssessment = async () => {
     if (!userId || isSavingDraft || isCompleting) return;
+    const finalAvailability = recalculateAvailabilityForState(availability, upstreamChanged);
     for (const s of [1, 2, 3, 4, 5, 6] as Step[]) {
-      const validationError = validateStep(s, { workStudy, responsibilities, hasNoResponsibilities, sleepRecovery, availability, sustainable, multitasking });
+      const validationError = validateStep(s, {
+        workStudy,
+        responsibilities,
+        hasNoResponsibilities,
+        sleepRecovery,
+        availability: finalAvailability,
+        sustainable,
+        multitasking,
+      });
       if (validationError) {
         setError(validationError);
         setStep(s);
@@ -400,16 +461,11 @@ export function CapacityAssessmentForm() {
     }
     setIsCompleting(true);
     try {
-      const finalAvailability = recalculateAvailabilityKeepingConfirmation(
-        availability,
-        workStudy,
-        hasNoResponsibilities ? [] : responsibilities,
-        sleepRecovery,
-      );
       setAvailability(finalAvailability);
+      setUpstreamChanged(false);
       await saveCompletedRecord(finalAvailability);
       await updateOnboardingStage(userId, 3);
-      router.replace('/(tabs)');
+      router.replace('/(onboarding)/capacity-evaluation' as unknown as Parameters<typeof router.replace>[0]);
     } catch (e) {
       console.error('Capacity assessment complete error:', e);
       setError('We could not save your completed assessment. Please try again.');
@@ -473,7 +529,7 @@ export function CapacityAssessmentForm() {
             title={STEP_TITLES[1]}
             description="What does your typical work/study schedule look like across the week? Add fixed or variable commitments, apply them to multiple days, and customise each day independently."
           >
-            <WorkStudyQuestion value={workStudy} onChange={setWorkStudy} />
+            <WorkStudyQuestion value={workStudy} onChange={changeWorkStudy} />
           </QuestionCard>
         ) : null}
 
@@ -485,8 +541,8 @@ export function CapacityAssessmentForm() {
             <ResponsibilitiesQuestion
               value={responsibilities}
               hasNone={hasNoResponsibilities}
-              onChange={setResponsibilities}
-              onHasNoneChange={setHasNoResponsibilities}
+              onChange={changeResponsibilities}
+              onHasNoneChange={changeHasNoResponsibilities}
             />
           </QuestionCard>
         ) : null}
@@ -496,25 +552,29 @@ export function CapacityAssessmentForm() {
             title={STEP_TITLES[3]}
             description="What does your typical sleep and recovery schedule look like across the week? Sleep and recovery are protected time."
           >
-            <SleepRecoveryEnergyQuestion value={sleepRecovery} onChange={setSleepRecovery} />
+            <SleepRecoveryEnergyQuestion value={sleepRecovery} onChange={changeSleepRecovery} />
           </QuestionCard>
         ) : null}
 
         {step === 4 ? (
           <QuestionCard
             title={STEP_TITLES[4]}
-            description="How much genuinely usable free time do you have in a typical week? Review Elixer's estimate and adjust it if needed."
+            description="How much genuinely usable free time do you have in a typical week? Elixer calculates it from your earlier answers."
           >
-            <AvailableTimeQuestion value={availability} onRecalculate={handleRecalculate} onChange={setAvailability} />
+            <AvailableTimeQuestion value={availability} />
           </QuestionCard>
         ) : null}
 
         {step === 5 ? (
           <QuestionCard
             title={STEP_TITLES[5]}
-            description="How many additional hours per week can you sustainably dedicate to personal development?"
+            description="Review your automatically calculated sustainable additional workload. It is based only on your confirmed available time."
           >
-            <SustainableWorkloadQuestion value={sustainable} onChange={setSustainable} />
+            <SustainableWorkloadQuestion
+              value={sustainableForDisplay}
+              sustainableMinutes={sustainabilityEstimate.ok ? sustainabilityEstimate.sustainableMinutes : null}
+              onChange={setSustainable}
+            />
           </QuestionCard>
         ) : null}
 
