@@ -620,26 +620,6 @@ export function CapacityEvaluationForm() {
           Elixer estimates what your selected growth areas need when it has enough information. Review your weekly commitments and confirm your plan once.
         </Text>
 
-        {__DEV__ === true ? (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push('/(onboarding)/capacity-assessment?preview=1' as never)}
-            style={({ pressed }) => [
-              styles.devPreviewButton,
-              {
-                borderColor: colors.border,
-                borderRadius: radius.md,
-                backgroundColor: colors.surfaceSecondary,
-                opacity: pressed ? 0.7 : 1,
-              },
-            ]}
-          >
-            <Text style={{ color: colors.text, fontWeight: '600', textAlign: 'center' }}>
-              Preview Phase 3 — Capacity Assessment
-            </Text>
-          </Pressable>
-        ) : null}
-
         {error ? (
           <View style={{ backgroundColor: colors.surface, borderColor: colors.error, borderWidth: 1, borderRadius: radius.md, padding: spacing.md, marginTop: spacing.lg }}>
             <Text style={{ color: colors.error, fontSize: typography.fontSize.sm }}>{error}</Text>
@@ -1037,12 +1017,6 @@ function StatusPill({
 }
 
 const styles = StyleSheet.create({
-  devPreviewButton: {
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginTop: 16,
-  },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   card: { borderWidth: 1 },
   metricRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 4 },
