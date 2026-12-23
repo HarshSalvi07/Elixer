@@ -17,3 +17,13 @@ Migration `013` installs the `C = T` approval RPC, while `014`'s legacy constrai
 ## Local-only safety
 
 The script uses the fixed local database URL (`127.0.0.1:54322`) and `supabase migration repair --local`. It modifies only the local database and has no remote-project support. Never use it against Elixer-Dev or Primary, or any linked remote Supabase project.
+
+## Usage
+
+Run it manually from the repository root after the prerequisites are met:
+
+```bash
+./scripts/apply-phase4-local-migrations.sh
+```
+
+The helper is not invoked by app startup, package scripts, or tests. If the SQL transaction succeeds but local migration repair fails, do not rerun the script; run the repair command it prints manually.
