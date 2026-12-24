@@ -1,12 +1,12 @@
 -- coins_streaks_concurrency.test.sql
 --
--- Real multi-session concurrency verification for migrations 013-017.
+-- Real multi-session concurrency verification for migrations 016-020.
 -- Two dblink backends are held open independently; one session keeps its
 -- transaction uncommitted while the second must wait on the per-user advisory
 -- serialization lock rather than completing early or duplicating state.
 --
 -- Requires the dblink extension and a disposable database with migrations
--- 013-017 applied. Pass a libpq connection string for a dedicated low-privilege
+-- 016-020 applied. Pass a libpq connection string for a dedicated low-privilege
 -- local login role that is a member of authenticated (NOSUPERUSER, NOCREATEDB,
 -- NOCREATEROLE, NOINHERIT, no direct table grants) with the psql variable
 -- dblink_connstr. Do not embed passwords in logs; local peer/trust auth can be

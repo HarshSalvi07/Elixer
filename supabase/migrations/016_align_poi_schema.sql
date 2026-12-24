@@ -1,16 +1,13 @@
--- 013_align_poi_schema.sql
+-- 016_align_poi_schema.sql
 -- Forward-only reconciliation of the POI catalogue and user POI selections.
 --
 -- Migration-history note:
 --   Remote Elixer-Dev migration versions 004-015 are occupied by capacity and
---   workload migrations. This reconciliation was originally renumbered
---   forward-only as local migration 013, but fresh remote inspection on
---   2026-12-22 found remote versions 013-015 are now also occupied by different
---   capacity migrations. This file therefore requires renumbering/reconciliation
---   before remote application; do not apply it to Elixer-Dev as version 013.
+--   workload migrations. This reconciliation is therefore versioned as the
+--   forward-only migration 016, after the existing capacity migrations 013-015.
 --   It preserves those capacity/workload objects, including the user_pois
 --   capacity evaluation lock trigger and the selected/active status behavior
---   they depend on.
+--   they depend on. Do not apply it to Elixer-Dev without operator approval.
 --
 -- This migration:
 --   * never recreates, truncates, or deletes POI tables or records;
@@ -33,7 +30,7 @@
 --   Supabase CLI migration runs execute each migration file in their own
 --   transaction. This file intentionally has no explicit BEGIN/COMMIT.
 --   If applying it manually with psql, wrap it externally, for example:
---     psql --single-transaction -f 013_align_poi_schema.sql
+--     psql --single-transaction -f 016_align_poi_schema.sql
 
 -- ---------------------------------------------------------------------------
 -- 0. Session-local expression normalization helper
@@ -81,12 +78,12 @@ begin
 
   if v_relkind is null then
     raise exception
-      'Migration 013 requires public.poi_catalogue. Create the POI tables before running it.';
+      'Migration 016 requires public.poi_catalogue. Create the POI tables before running it.';
   end if;
 
   if v_relkind not in ('r', 'p') then
     raise exception
-      'Migration 013 requires public.poi_catalogue to be a table or partitioned table; found relkind %.',
+      'Migration 016 requires public.poi_catalogue to be a table or partitioned table; found relkind %.',
       v_relkind;
   end if;
 
@@ -99,12 +96,12 @@ begin
 
   if v_relkind is null then
     raise exception
-      'Migration 013 requires public.user_pois. Create the POI tables before running it.';
+      'Migration 016 requires public.user_pois. Create the POI tables before running it.';
   end if;
 
   if v_relkind not in ('r', 'p') then
     raise exception
-      'Migration 013 requires public.user_pois to be a table or partitioned table; found relkind %.',
+      'Migration 016 requires public.user_pois to be a table or partitioned table; found relkind %.',
       v_relkind;
   end if;
 
@@ -128,7 +125,7 @@ begin
         and column_name = v_expected.column_name
     ) then
       raise exception
-        'Migration 013 requires public.poi_catalogue.% but the column is missing.',
+        'Migration 016 requires public.poi_catalogue.% but the column is missing.',
         v_expected.column_name;
     end if;
 
@@ -141,7 +138,7 @@ begin
         and data_type = v_expected.data_type
     ) then
       raise exception
-        'Migration 013 requires public.poi_catalogue.% to have type %, but it has a different type.',
+        'Migration 016 requires public.poi_catalogue.% to have type %, but it has a different type.',
         v_expected.column_name,
         v_expected.data_type;
     end if;
@@ -170,7 +167,7 @@ begin
         and column_name = v_expected.column_name
     ) then
       raise exception
-        'Migration 013 requires public.user_pois.% but the column is missing.',
+        'Migration 016 requires public.user_pois.% but the column is missing.',
         v_expected.column_name;
     end if;
 
@@ -183,7 +180,7 @@ begin
         and data_type = v_expected.data_type
     ) then
       raise exception
-        'Migration 013 requires public.user_pois.% to have type %, but it has a different type.',
+        'Migration 016 requires public.user_pois.% to have type %, but it has a different type.',
         v_expected.column_name,
         v_expected.data_type;
     end if;
@@ -204,7 +201,7 @@ begin
       and data_type = 'timestamp with time zone'
   ) then
     raise exception
-      'Migration 013 requires public.poi_catalogue.updated_at to be timestamptz when it already exists.';
+      'Migration 016 requires public.poi_catalogue.updated_at to be timestamptz when it already exists.';
   end if;
 end
 $migration$;
@@ -274,7 +271,7 @@ begin
 
     if not coalesce(v_function_valid, false) then
       raise exception
-        'public.set_poi_catalogue_updated_at() already exists but is not the expected canonical trigger function. Resolve it manually before rerunning migration 013.';
+        'public.set_poi_catalogue_updated_at() already exists but is not the expected canonical trigger function. Resolve it manually before rerunning migration 016.';
     end if;
   end if;
 end
@@ -316,7 +313,7 @@ begin
       or v_trigger.tgqual is not null
     then
       raise exception
-        'Unexpected updated_at trigger "%" on public.poi_catalogue. Migration 013 requires exactly one enabled BEFORE ROW UPDATE trigger using public.set_poi_catalogue_updated_at() with no WHEN clause. Resolve the trigger manually before rerunning.',
+        'Unexpected updated_at trigger "%" on public.poi_catalogue. Migration 016 requires exactly one enabled BEFORE ROW UPDATE trigger using public.set_poi_catalogue_updated_at() with no WHEN clause. Resolve the trigger manually before rerunning.',
         v_trigger.tgname;
     end if;
   end loop;
@@ -362,7 +359,7 @@ begin
 
   if v_duplicate_groups > 0 then
     raise exception
-      'Cannot enforce unique poi_catalogue.name: % duplicate name group(s) exist. Resolve duplicates manually before running migration 013.',
+      'Cannot enforce unique poi_catalogue.name: % duplicate name group(s) exist. Resolve duplicates manually before running migration 016.',
       v_duplicate_groups;
   end if;
 
@@ -421,7 +418,7 @@ begin
 
   if v_name_taken and not v_name_exact then
     raise exception
-      'Index/constraint name poi_catalogue_name_key already exists but is not the expected unique btree index on public.poi_catalogue(name). Resolve it manually before rerunning migration 013.';
+      'Index/constraint name poi_catalogue_name_key already exists but is not the expected unique btree index on public.poi_catalogue(name). Resolve it manually before rerunning migration 016.';
   end if;
 
   if not v_has_exact then
@@ -449,7 +446,7 @@ begin
       )
   ) then
     raise exception
-      'public.user_pois contains status values outside the supported set (selected, active, paused, completed, archived). Migration 013 will not convert stored statuses; resolve them manually.';
+      'public.user_pois contains status values outside the supported set (selected, active, paused, completed, archived). Migration 016 will not convert stored statuses; resolve them manually.';
   end if;
 
   if exists (
@@ -459,7 +456,7 @@ begin
       or priority not in ('low', 'medium', 'high')
   ) then
     raise exception
-      'public.user_pois contains priority values outside the supported set (low, medium, high). Resolve them manually before running migration 013.';
+      'public.user_pois contains priority values outside the supported set (low, medium, high). Resolve them manually before running migration 016.';
   end if;
 end
 $migration$;
@@ -493,7 +490,7 @@ begin
   loop
     if coalesce(array_length(v_constraint.conkey, 1), 0) <> 1 then
       raise exception
-        'Check constraint "%" on public.user_pois spans multiple columns. Migration 013 will not replace composite status/priority constraints automatically.',
+        'Check constraint "%" on public.user_pois spans multiple columns. Migration 016 will not replace composite status/priority constraints automatically.',
         v_constraint.conname;
     end if;
 
@@ -512,20 +509,20 @@ begin
         'status=anyarray[''selected'',''active'',''paused'',''completed'',''archived'']'
       ) then
         raise exception
-          'Check constraint "%" is not a recognized status constraint: %. Migration 013 will not replace a custom status check automatically.',
+          'Check constraint "%" is not a recognized status constraint: %. Migration 016 will not replace a custom status check automatically.',
           v_constraint.conname,
           v_constraint.expression;
       end if;
     elsif v_column = 'priority' then
       if v_normalized <> 'priority=anyarray[''low'',''medium'',''high'']' then
         raise exception
-          'Check constraint "%" is not a recognized priority constraint: %. Migration 013 will not replace a custom priority check automatically.',
+          'Check constraint "%" is not a recognized priority constraint: %. Migration 016 will not replace a custom priority check automatically.',
           v_constraint.conname,
           v_constraint.expression;
       end if;
     else
       raise exception
-        'Check constraint "%" unexpectedly references column "%". Resolve it manually before running migration 013.',
+        'Check constraint "%" unexpectedly references column "%". Resolve it manually before running migration 016.',
         v_constraint.conname,
         v_column;
     end if;
@@ -541,7 +538,7 @@ begin
       and conname::text <> all (v_drop_names)
   ) then
     raise exception
-      'Constraint name user_pois_status_valid is already used by an unrelated constraint on public.user_pois. Resolve it manually before running migration 013.';
+      'Constraint name user_pois_status_valid is already used by an unrelated constraint on public.user_pois. Resolve it manually before running migration 016.';
   end if;
 
   if exists (
@@ -552,7 +549,7 @@ begin
       and conname::text <> all (v_drop_names)
   ) then
     raise exception
-      'Constraint name user_pois_priority_valid is already used by an unrelated constraint on public.user_pois. Resolve it manually before running migration 013.';
+      'Constraint name user_pois_priority_valid is already used by an unrelated constraint on public.user_pois. Resolve it manually before running migration 016.';
   end if;
 
   foreach v_name in array v_drop_names
@@ -595,7 +592,7 @@ begin
     )
   then
     raise exception
-      'public.user_pois.status has an unexpected default (%): %. Migration 013 will not silently replace it.',
+      'public.user_pois.status has an unexpected default (%): %. Migration 016 will not silently replace it.',
       v_default,
       pg_temp.elixer_normalize_expr(v_default);
   end if;
@@ -617,7 +614,7 @@ begin
       alter column priority set default 'medium';
   elsif pg_temp.elixer_normalize_expr(v_default) <> '''medium''' then
     raise exception
-      'public.user_pois.priority has an unexpected default (%): %. Migration 013 will not silently replace it.',
+      'public.user_pois.priority has an unexpected default (%): %. Migration 016 will not silently replace it.',
       v_default,
       pg_temp.elixer_normalize_expr(v_default);
   end if;
@@ -645,7 +642,7 @@ begin
 
   if v_duplicate_groups > 0 then
     raise exception
-      'Cannot enforce unique (user_id, poi_id) on public.user_pois: % duplicate group(s) exist. Resolve duplicates manually before running migration 013.',
+      'Cannot enforce unique (user_id, poi_id) on public.user_pois: % duplicate group(s) exist. Resolve duplicates manually before running migration 016.',
       v_duplicate_groups;
   end if;
 
@@ -718,7 +715,7 @@ begin
 
   if v_name_taken and not v_name_exact then
     raise exception
-      'Index/constraint name user_pois_unique_selection already exists but is not the expected unique btree index on public.user_pois(user_id, poi_id). Resolve it manually before rerunning migration 013.';
+      'Index/constraint name user_pois_unique_selection already exists but is not the expected unique btree index on public.user_pois(user_id, poi_id). Resolve it manually before rerunning migration 016.';
   end if;
 
   if not v_has_exact then
@@ -798,7 +795,7 @@ begin
 
   if v_name_taken and not v_name_exact then
     raise exception
-      'Index idx_poi_catalogue_active_category exists but is not the expected btree index on public.poi_catalogue(category) WHERE is_active = true. Resolve it manually before rerunning migration 013.';
+      'Index idx_poi_catalogue_active_category exists but is not the expected btree index on public.poi_catalogue(category) WHERE is_active = true. Resolve it manually before rerunning migration 016.';
   end if;
 
   if not v_has_exact then
@@ -871,7 +868,7 @@ begin
 
   if v_name_taken and not v_name_exact then
     raise exception
-      'Index idx_user_pois_poi_id exists but is not the expected btree index on public.user_pois(poi_id). Resolve it manually before rerunning migration 013.';
+      'Index idx_user_pois_poi_id exists but is not the expected btree index on public.user_pois(poi_id). Resolve it manually before rerunning migration 016.';
   end if;
 
   if not v_has_exact then
@@ -929,7 +926,7 @@ begin
 
     if not coalesce(v_function_valid, false) then
       raise exception
-        'public.set_user_pois_updated_at() already exists but is not the expected canonical trigger function. Resolve it manually before rerunning migration 013.';
+        'public.set_user_pois_updated_at() already exists but is not the expected canonical trigger function. Resolve it manually before rerunning migration 016.';
     end if;
   end if;
 end
@@ -971,7 +968,7 @@ begin
       or v_trigger.tgqual is not null
     then
       raise exception
-        'Unexpected updated_at trigger "%" on public.user_pois. Migration 013 requires exactly one enabled BEFORE ROW UPDATE trigger using public.set_user_pois_updated_at() with no WHEN clause. Resolve the trigger manually before rerunning.',
+        'Unexpected updated_at trigger "%" on public.user_pois. Migration 016 requires exactly one enabled BEFORE ROW UPDATE trigger using public.set_user_pois_updated_at() with no WHEN clause. Resolve the trigger manually before rerunning.',
         v_trigger.tgname;
     end if;
   end loop;
@@ -1083,7 +1080,7 @@ begin
       or coalesce(array_length(v_fk.confkey, 1), 0) <> 1
     then
       raise exception
-        'Foreign key "%" on public.user_pois uses a composite key. Migration 013 requires single-column user_id and poi_id relationships.',
+        'Foreign key "%" on public.user_pois uses a composite key. Migration 016 requires single-column user_id and poi_id relationships.',
         v_fk.conname;
     end if;
 
@@ -1108,7 +1105,7 @@ begin
         )
       then
         raise exception
-          'Foreign key "%" does not match public.user_pois.user_id -> auth.users(id) ON UPDATE NO ACTION ON DELETE CASCADE as a validated constraint. Resolve it manually before running migration 013.',
+          'Foreign key "%" does not match public.user_pois.user_id -> auth.users(id) ON UPDATE NO ACTION ON DELETE CASCADE as a validated constraint. Resolve it manually before running migration 016.',
           v_fk.conname;
       end if;
 
@@ -1128,14 +1125,14 @@ begin
         )
       then
         raise exception
-          'Foreign key "%" does not match public.user_pois.poi_id -> public.poi_catalogue(id) ON UPDATE NO ACTION ON DELETE RESTRICT as a validated constraint. Resolve it manually before running migration 013.',
+          'Foreign key "%" does not match public.user_pois.poi_id -> public.poi_catalogue(id) ON UPDATE NO ACTION ON DELETE RESTRICT as a validated constraint. Resolve it manually before running migration 016.',
           v_fk.conname;
       end if;
 
       v_poi_fk_count := v_poi_fk_count + 1;
     else
       raise exception
-        'Foreign key "%" unexpectedly references column "%". Resolve it manually before running migration 013.',
+        'Foreign key "%" unexpectedly references column "%". Resolve it manually before running migration 016.',
         v_fk.conname,
         v_column;
     end if;
@@ -1143,13 +1140,13 @@ begin
 
   if v_user_fk_count <> 1 then
     raise exception
-      'Expected exactly one foreign key from public.user_pois.user_id to auth.users(id), found %. Resolve it manually before running migration 013.',
+      'Expected exactly one foreign key from public.user_pois.user_id to auth.users(id), found %. Resolve it manually before running migration 016.',
       v_user_fk_count;
   end if;
 
   if v_poi_fk_count <> 1 then
     raise exception
-      'Expected exactly one foreign key from public.user_pois.poi_id to public.poi_catalogue(id), found %. Resolve it manually before running migration 013.',
+      'Expected exactly one foreign key from public.user_pois.poi_id to public.poi_catalogue(id), found %. Resolve it manually before running migration 016.',
       v_poi_fk_count;
   end if;
 end
@@ -1210,7 +1207,7 @@ begin
   loop
     if v_policy.expected_cmd is null then
       raise exception
-        'Unexpected policy "%" (command %) on public.poi_catalogue. Migration 013 will not remove unknown policies automatically; resolve it manually.',
+        'Unexpected policy "%" (command %) on public.poi_catalogue. Migration 016 will not remove unknown policies automatically; resolve it manually.',
         v_policy.policyname,
         v_policy.cmd;
     end if;
@@ -1224,13 +1221,13 @@ begin
 
     if v_policy.roles <> array['authenticated']::name[] then
       raise exception
-        'Policy "%" on public.poi_catalogue applies to roles other than authenticated. Resolve it manually before running migration 013.',
+        'Policy "%" on public.poi_catalogue applies to roles other than authenticated. Resolve it manually before running migration 016.',
         v_policy.policyname;
     end if;
 
     if v_policy.cmd <> v_policy.expected_cmd then
       raise exception
-        'Policy "%" on public.poi_catalogue has command %, expected %. Resolve it manually before running migration 013.',
+        'Policy "%" on public.poi_catalogue has command %, expected %. Resolve it manually before running migration 016.',
         v_policy.policyname,
         v_policy.cmd,
         v_policy.expected_cmd;
@@ -1374,7 +1371,7 @@ begin
   loop
     if v_policy.expected_cmd is null then
       raise exception
-        'Unexpected policy "%" (command %) on public.user_pois. Migration 013 will not remove unknown policies automatically; resolve it manually.',
+        'Unexpected policy "%" (command %) on public.user_pois. Migration 016 will not remove unknown policies automatically; resolve it manually.',
         v_policy.policyname,
         v_policy.cmd;
     end if;
@@ -1388,13 +1385,13 @@ begin
 
     if v_policy.roles <> array['authenticated']::name[] then
       raise exception
-        'Policy "%" on public.user_pois applies to roles other than authenticated. Resolve it manually before running migration 013.',
+        'Policy "%" on public.user_pois applies to roles other than authenticated. Resolve it manually before running migration 016.',
         v_policy.policyname;
     end if;
 
     if v_policy.cmd <> v_policy.expected_cmd then
       raise exception
-        'Policy "%" on public.user_pois has command %, expected %. Resolve it manually before running migration 013.',
+        'Policy "%" on public.user_pois has command %, expected %. Resolve it manually before running migration 016.',
         v_policy.policyname,
         v_policy.cmd,
         v_policy.expected_cmd;
@@ -1535,14 +1532,14 @@ begin
 
       if v_acl.grantee = 'PUBLIC' then
         raise exception
-          'Public schema object public.% has a PUBLIC table privilege (%). Migration 013 will not silently revoke it; resolve it manually.',
+          'Public schema object public.% has a PUBLIC table privilege (%). Migration 016 will not silently revoke it; resolve it manually.',
           v_table,
           v_acl.privilege_type;
       end if;
 
       if v_acl.grantee = 'anon' then
         raise exception
-          'Public schema object public.% has an anon table privilege (%). Migration 013 will not silently revoke it; resolve it manually.',
+          'Public schema object public.% has an anon table privilege (%). Migration 016 will not silently revoke it; resolve it manually.',
           v_table,
           v_acl.privilege_type;
       end if;
@@ -1550,7 +1547,7 @@ begin
       if v_acl.grantee = 'authenticated' then
         if v_acl.is_grantable then
           raise exception
-            'Role authenticated has grant option (%) on public.%. Resolve it manually before running migration 013.',
+            'Role authenticated has grant option (%) on public.%. Resolve it manually before running migration 016.',
             v_acl.privilege_type,
             v_table;
         end if;
@@ -1572,13 +1569,13 @@ begin
         end if;
 
         raise exception
-          'Role authenticated has unexpected privilege % on public.%. Resolve it manually before running migration 013.',
+          'Role authenticated has unexpected privilege % on public.%. Resolve it manually before running migration 016.',
           v_acl.privilege_type,
           v_table;
       end if;
 
       raise exception
-        'Unexpected role "%" has privilege % on public.%. Migration 013 will not silently revoke it; resolve it manually.',
+        'Unexpected role "%" has privilege % on public.%. Migration 016 will not silently revoke it; resolve it manually.',
         v_acl.grantee,
         v_acl.privilege_type,
         v_table;
@@ -1611,7 +1608,7 @@ begin
       end if;
 
       raise exception
-        'Unexpected column privilege % for role "%" on public.%.% . Migration 013 will not silently revoke it; resolve it manually.',
+        'Unexpected column privilege % for role "%" on public.%.% . Migration 016 will not silently revoke it; resolve it manually.',
         v_acl.privilege_type,
         v_acl.grantee,
         v_table,

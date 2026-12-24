@@ -1,8 +1,8 @@
--- 016_seed_coins_streaks_config.sql
+-- 019_seed_coins_streaks_config.sql
 -- Initial authoritative task configuration for Elixer's daily task engine.
 --
 -- The codebase had no pre-existing task catalogue or reward configuration
--- before migration 014. These rows establish the initial task definitions and
+-- before migration 017. These rows establish the initial task definitions and
 -- approved app settings (price, weekly limit, expiry window, reminder offsets).
 --
 -- Task reward amounts have not been approved. reward_coins is therefore NULL

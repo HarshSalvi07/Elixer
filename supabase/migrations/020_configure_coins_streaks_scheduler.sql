@@ -1,4 +1,4 @@
--- 017_configure_coins_streaks_scheduler.sql
+-- 020_configure_coins_streaks_scheduler.sql
 -- Configures the server-side maintenance schedule required for app-independent
 -- coin expiry, expiry reminders, scheduled protected-break activation and daily
 -- task generation.
@@ -15,9 +15,8 @@
 --        create extension if not exists pg_cron with schema pg_catalog;
 --        grant usage on schema cron to postgres;
 --        grant all privileges on all tables in schema cron to postgres;
---   2. Resolve the local 013-015 version collision with existing remote
---      capacity migrations, then apply the renumbered POI/coins migrations and
---      this scheduler migration.
+--   2. Apply the forward-only POI/coins migrations 016-019 and this scheduler
+--      migration after the existing remote capacity migrations 013-015.
 --   3. Verify with the queries documented in docs/poi-reconciliation-next-steps.md.
 --
 -- Supabase CLI runs each migration in its own transaction. This file has no
@@ -29,22 +28,22 @@ begin
     select 1 from pg_extension where extname = 'pg_cron'
   ) then
     raise exception
-      'pg_cron is not installed. Enable pg_cron in the Supabase Dashboard (Integrations -> Cron or Database -> Extensions) or as a privileged administrator (create extension if not exists pg_cron with schema pg_catalog; grant usage on schema cron to postgres; grant all privileges on all tables in schema cron to postgres;), then rerun migration 017.';
+      'pg_cron is not installed. Enable pg_cron in the Supabase Dashboard (Integrations -> Cron or Database -> Extensions) or as a privileged administrator (create extension if not exists pg_cron with schema pg_catalog; grant usage on schema cron to postgres; grant all privileges on all tables in schema cron to postgres;), then rerun migration 020.';
   end if;
 
   if to_regprocedure('cron.schedule(text,text,text)') is null then
     raise exception
-      'pg_cron is installed but cron.schedule(text,text,text) is not accessible to the migration role. Ask a privileged administrator to grant usage on schema cron to postgres and grant all privileges on all tables in schema cron to postgres, then rerun migration 017.';
+      'pg_cron is installed but cron.schedule(text,text,text) is not accessible to the migration role. Ask a privileged administrator to grant usage on schema cron to postgres and grant all privileges on all tables in schema cron to postgres, then rerun migration 020.';
   end if;
 
   if to_regprocedure('cron.unschedule(bigint)') is null then
     raise exception
-      'pg_cron is installed but cron.unschedule(bigint) is not accessible to the migration role. Ask a privileged administrator to grant access to the cron schema, then rerun migration 017.';
+      'pg_cron is installed but cron.unschedule(bigint) is not accessible to the migration role. Ask a privileged administrator to grant access to the cron schema, then rerun migration 020.';
   end if;
 
   if to_regprocedure('public.elixer_run_scheduled_maintenance()') is null then
     raise exception
-      'public.elixer_run_scheduled_maintenance() is missing. Apply migration 015 before migration 017.';
+      'public.elixer_run_scheduled_maintenance() is missing. Apply migration 018 before migration 020.';
   end if;
 end
 $scheduler_precheck$;
@@ -77,7 +76,7 @@ begin
 
   if to_regprocedure('public.elixer_run_scheduled_maintenance()') is null then
     raise exception
-      'public.elixer_run_scheduled_maintenance() is missing. Apply migration 015 first.';
+      'public.elixer_run_scheduled_maintenance() is missing. Apply migration 018 first.';
   end if;
 
   for v_existing_job_id in

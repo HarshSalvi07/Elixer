@@ -1,7 +1,7 @@
 # Elixer Project Context
 
-Last updated: 2026-12-21
-Branch: `feat/poi-management`
+Last updated: 2026-12-24
+Branch: `dev` (integrated from `feat/poi-management`)
 
 ## Purpose
 
@@ -48,32 +48,33 @@ Baseline migrations (applied remotely through version `003`):
 
 Elixer-Dev already has remote capacity/workload migrations at versions
 `004`–`015`. The former local `004`–`007` files were unapplied and were
-originally renumbered forward-only to avoid colliding with `004`–`012`:
+renumbered forward-only during `dev` integration to avoid colliding with the
+applied capacity migrations:
 
-- `013_align_poi_schema.sql` (was `004_align_poi_schema.sql`)
-- `014_coins_streaks_schema.sql` (was `005_coins_streaks_schema.sql`)
-- `015_coins_streaks_functions.sql` (was `006_coins_streaks_functions.sql`)
-- `016_seed_coins_streaks_config.sql` (was `007_seed_coins_streaks_config.sql`)
-- `017_configure_coins_streaks_scheduler.sql` (new; pg_cron maintenance job)
+- `016_align_poi_schema.sql` (was `004_align_poi_schema.sql`, later `013_...`)
+- `017_coins_streaks_schema.sql` (was `005_coins_streaks_schema.sql`, later `014_...`)
+- `018_coins_streaks_functions.sql` (was `006_coins_streaks_functions.sql`, later `015_...`)
+- `019_seed_coins_streaks_config.sql` (was `007_seed_coins_streaks_config.sql`, later `016_...`)
+- `020_configure_coins_streaks_scheduler.sql` (new; pg_cron maintenance job; later `017_...`)
 
 Fresh read-only inspection on 2026-12-22 found that remote versions `013`–`015`
-are now occupied by capacity migrations with different names
+are occupied by capacity migrations with different names
 (`dynamic_capacity_evaluation_approval`,
 `dynamic_capacity_constraints_and_snapshot_integrity`,
-`capacity_approval_compatibility_and_snapshot_integrity`). Local files `013`–`015`
-therefore collide by version and must not be applied as-is; only local `016`–`017`
-use version numbers not present remotely. Do not repair or rewrite the applied
-remote migration history. Migration `017` requires a privileged operator to
+`capacity_approval_compatibility_and_snapshot_integrity`). Remote `013`–`015`
+must not be repaired, replaced, or rewritten; local `016`–`020` are the only
+versions not present remotely and remain unapplied pending explicit approval.
+Migration `020` requires a privileged operator to
 enable pg_cron in Elixer-Dev first (remote `pg_cron` is currently not installed
 and schema `cron` is absent); it fails loudly if pg_cron or its `cron` schema
-functions are unavailable. Seeded task rewards in `016` remain `NULL` until
+functions are unavailable. Seeded task rewards in `019` remain `NULL` until
 product-approved reward values are configured; do not invent reward amounts or
 weaken mandatory/optional tier validation.
 
 The abandoned duplicate `002_create_poi_tables.sql` was moved out of the active
 migration directory to `supabase/legacy/`. It must not be applied.
 
-`013_align_poi_schema.sql` is a forward-only reconciliation migration. It is
+`016_align_poi_schema.sql` is a forward-only reconciliation migration. It is
 designed to preserve existing data and remote capacity/workload objects (such
 as the `user_pois` capacity evaluation lock trigger) and abort when it encounters
 an unrecognized schema, policy, trigger, foreign key, or privilege configuration.
@@ -96,15 +97,12 @@ reads or mutations. It exposes:
 - `updateUserPOISelection` (partial update)
 - `removeUserPOISelection`
 
-Alternate POI service files remain in the tree but have no application
-consumers:
-
-- `apps/mobile/src/services/poi/poi-catalogue.service.ts`
-- `apps/mobile/src/services/poi/user-poi.service.ts`
+Alternate POI service files are not part of the integrated `dev` tree; the
+canonical service above is the single application path.
 
 ## Coins and streaks domain
 
-Migrations `014`–`017` add coins, daily tasks, protected breaks, streak
+Migrations `017`–`020` add coins, daily tasks, protected breaks, streak
 progress, notifications, and maintenance auditing.
 
 - `user_poi_status_history` is append-only and records `selected`, `active`,
@@ -132,14 +130,14 @@ progress, notifications, and maintenance auditing.
   assignments after same-day POI removal/archive/status changes. Already-assigned
   mandatory obligations, completed tasks, and all historical assignments remain
   untouched so POI changes cannot bypass the mandatory-task streak rule.
-- Coin rewards in `016` remain `NULL` pending product approval; the schema
+- Coin rewards in `019` remain `NULL` pending product approval; the schema
   preserves configured values on conflict.
 - `elixer_run_maintenance()` is the in-transaction maintenance function entrypoint,
   serialized and audited in `elixer_maintenance_runs`; failed runs record
   `status = 'failed'`, `finished_at`, and `error_message`. The pg_cron job
   calls the separate transaction-controlling procedure
   `CALL public.elixer_run_scheduled_maintenance()`, which owns commit/rollback
-  boundaries so success and failure audit rows persist. `017` configures the
+  boundaries so success and failure audit rows persist. `020` configures the
   hourly `elixer-hourly-maintenance` pg_cron job and fails if pg_cron is
   unavailable. Local verification does not establish that the job is enabled or
   running in Elixer-Dev or production.
@@ -164,9 +162,9 @@ database only. Exact local chain:
 - Reset local `public` schema.
 - Applied baseline migrations `001_create_user_profiles.sql`,
   `002_create_poi_management.sql`, `003_seed_poi_catalogue.sql`, then
-  `013_align_poi_schema.sql`, `014_coins_streaks_schema.sql`,
-  `015_coins_streaks_functions.sql`, `016_seed_coins_streaks_config.sql`, and
-  `017_configure_coins_streaks_scheduler.sql` in the container's `postgres`
+  `016_align_poi_schema.sql`, `017_coins_streaks_schema.sql`,
+  `018_coins_streaks_functions.sql`, `019_seed_coins_streaks_config.sql`, and
+  `020_configure_coins_streaks_scheduler.sql` in the container's `postgres`
   database, where the image has `pg_cron` installed and configured. (`pg_cron`
   refuses installation in any other database unless `cron.database_name` is
   changed.) The `auth` schema/functions (`auth.users`, `auth.uid`) were

@@ -17,8 +17,22 @@ describe('migration 015 static invariants (no PostgreSQL runtime)', () => {
     const files = readdirSync(MIGRATIONS_DIR)
       .filter((file) => /^\d{3}_.+\.sql$/.test(file))
       .sort();
-    expect(files.at(-1)).toBe('015_capacity_approval_compatibility_and_snapshot_integrity.sql');
-    expect(files.map((file) => file.slice(0, 3))).toEqual(
+    const capacityFiles = files.filter(
+      (file) =>
+        file.startsWith('013_dynamic_capacity_evaluation_approval') ||
+        file.startsWith('014_dynamic_capacity_constraints_and_snapshot_integrity') ||
+        file.startsWith('015_capacity_approval_compatibility_and_snapshot_integrity'),
+    );
+    expect(capacityFiles.at(-1)).toBe(
+      '015_capacity_approval_compatibility_and_snapshot_integrity.sql',
+    );
+    expect(capacityFiles.map((file) => file.slice(0, 3))).toEqual([
+      '013',
+      '014',
+      '015',
+    ]);
+    const baselineFiles = files.filter((file) => file.slice(0, 3) <= '015');
+    expect(baselineFiles.map((file) => file.slice(0, 3))).toEqual(
       Array.from({ length: 15 }, (_, index) => String(index + 1).padStart(3, '0')),
     );
   });

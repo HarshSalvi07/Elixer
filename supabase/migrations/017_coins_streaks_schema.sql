@@ -1,4 +1,4 @@
--- 014_coins_streaks_schema.sql
+-- 017_coins_streaks_schema.sql
 -- Elixer Coins, Task Rewards, Protected Break Days, Expiry Ledger and Streaks.
 --
 -- This migration is forward-only and additive. It does not modify or delete
@@ -413,7 +413,7 @@ create index if not exists idx_elixer_maintenance_runs_started
   on public.elixer_maintenance_runs (started_at desc);
 
 -- ---------------------------------------------------------------------------
--- 9. Row Level Security (enabled here; policies/grants live in migration 015)
+-- 9. Row Level Security (enabled here; policies/grants live in migration 018)
 -- ---------------------------------------------------------------------------
 alter table public.app_settings enable row level security;
 alter table public.task_definitions enable row level security;

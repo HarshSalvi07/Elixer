@@ -1,12 +1,12 @@
 -- coins_streaks_maintenance_scheduler.test.sql
 --
 -- Verification for the scheduler-safe maintenance procedure introduced in
--- migration 015 and scheduled by migration 017.
+-- migration 018 and scheduled by migration 020.
 --
 -- Unlike coins_streaks.test.sql, this file intentionally invokes CALL outside
 -- an explicit transaction because public.elixer_run_scheduled_maintenance()
 -- owns transaction control. It expects a disposable database with migrations
--- 013-017 applied. The test creates committed fixtures and removes them before
+-- 016-020 applied. The test creates committed fixtures and removes them before
 -- exiting. Do not run it against Elixer-Dev or production.
 --
 -- Intended invocation:
@@ -78,7 +78,7 @@ begin
     'public.elixer_run_scheduled_maintenance()'
   ) is null then
     raise exception
-      'public.elixer_run_scheduled_maintenance() is missing. Apply migration 015 first.';
+      'public.elixer_run_scheduled_maintenance() is missing. Apply migration 018 first.';
   end if;
 
   insert into auth.users (

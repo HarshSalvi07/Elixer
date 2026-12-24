@@ -13,6 +13,10 @@ Implementation context saved for review and future sessions.
   at versions `013`–`015` with different names, so local `013`–`015` collide by
   version and require renumbering before remote application; remote `pg_cron` is
   also not installed. No remote writes have been performed.
+- Integration update (2026-12-24): `feat/poi-management` was integrated into
+  `dev`; the local POI/coins chain was renumbered forward-only to `016`–`020`
+  after the applied capacity migrations `013`–`015`. Later statements in this
+  document referring to `013`–`017` are historical.
 - Database migration applied: **No** (file created/rewritten only)
 - SQL executed: **No**
 - Git operations (stage/commit/push/merge/rebase/reset/stash): **None**
