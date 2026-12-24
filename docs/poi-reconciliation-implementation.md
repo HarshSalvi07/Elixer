@@ -17,7 +17,14 @@ Implementation context saved for review and future sessions.
   `dev`; the local POI/coins chain was renumbered forward-only to `016`–`020`
   after the applied capacity migrations `013`–`015`. Later statements in this
   document referring to `013`–`017` are historical.
-- Database migration applied: **No** (file created/rewritten only)
+- Remote deployment update (2026-12-24): after explicit approval and operator
+  enablement of pg_cron, `016`–`020` were applied to Elixer-Dev only and verified
+  at runtime; production was not modified. Statements below that no database
+  migration or SQL was executed refer to the historical local implementation
+  run, not the later authorized Elixer-Dev deployment. See
+  `poi-reconciliation-next-steps.md` for current state and remaining follow-ups.
+- Database migration applied during original implementation: **No** (file
+  created/rewritten only; later applied to Elixer-Dev as noted above)
 - SQL executed: **No**
 - Git operations (stage/commit/push/merge/rebase/reset/stash): **None**
 - Branch switches: **None**

@@ -15,11 +15,13 @@ Branch: `dev` (integrated from `feat/poi-management`)
   `dynamic_capacity_constraints_and_snapshot_integrity`, and
   `capacity_approval_compatibility_and_snapshot_integrity`.
 - Local baseline migrations `001`–`003` match the remote baseline.
-- Local migrations `016`–`020` are prepared but not applied to any remote. During
-  integration into `dev` the former `013`–`017` chain was renumbered forward-only
-  to `016`–`020` so it no longer collides with applied remote capacity migrations
-  `013`–`015`. They remain unapplied pending explicit approval and the pg_cron
-  prerequisite below.
+- Local migrations `016`–`020` were applied to Elixer-Dev on 2026-12-24 after
+  explicit approval, with remote `pg_cron` enabled first. Migration history rows
+  `016`–`020` are recorded with their versions/names (`statements = NULL`).
+  Remote capacity migrations `004`–`015` were preserved; production was not
+  modified. The former local `013`–`017` chain was renumbered forward-only to
+  `016`–`020` during `dev` integration so it no longer collides with applied
+  remote capacity migrations `013`–`015`.
 - Historical daily obligations are reconstructed from the append-only
   `public.user_poi_status_history` table (populated by trigger on `user_pois`
   and backfilled for existing selections), so removing or archiving a POI no
@@ -113,12 +115,57 @@ Branch: `dev` (integrated from `feat/poi-management`)
   `CALL public.elixer_run_scheduled_maintenance()`: the success run produced a
   `succeeded` cron run and audit row, and a controlled missing-POI-history
   failure produced a `failed` cron run plus a durable `failed` audit row with
-  error details. Temporary jobs and fixtures were removed. No remote writes have
-  been performed.
-- Mobile verification on 2026-12-22: TypeScript typecheck passed; Jest passed
-  19 suites / 202 tests; Expo lint passed with 0 errors and 36 warnings. The
-  warnings are pre-existing outside the migration changes, and the generated
-  `apps/mobile/eslint.config.js` remains untracked.
+  error details. Temporary jobs and fixtures were removed. No remote writes had
+  been performed at that time; the authorized Elixer-Dev deployment followed on
+  2026-12-24.
+- Remote deployment and runtime verification on 2026-12-24 (Elixer-Dev only):
+  operator enabled `pg_cron` 1.6.4; migrations `016`–`020` were applied and all
+  five version/name rows were confirmed. Remote verification confirmed 14 active
+  task definitions, 4 seed settings, 12 POI history rows, 12 preserved `user_pois`,
+  RLS/grants, and the active `elixer-hourly-maintenance` job (`0 * * * *`, database
+  `postgres`). A temporary pg_cron job executed the exact
+  `CALL public.elixer_run_scheduled_maintenance()` command and recorded two
+  `succeeded` cron runs plus durable successful maintenance audit rows; the probe
+  job, run history, audit rows, and coin/break/notification test fixtures were
+  removed. Expo web runtime tests on the dedicated Elixer-Dev test account
+  exercised task completion, streak display, coin balance/batches/transactions,
+  expiry notification mark-read, scheduled protected-break purchase, and
+  cancellation/refund. The authenticated RPC/RLS boundary was also exercised:
+  anonymous RPC/table access was rejected, the account saw only its own rows
+  (despite 3 wallet rows existing), and direct reads of `app_settings` or
+  `elixer_maintenance_runs` plus wallet PATCH writes were denied. The test
+  account retains 4 generated tasks and 2 completed mandatory tasks (streak 1,
+  best 1); its coin fixture was cleaned up back to 0 balance with 0 batches,
+  breaks, notifications, and transactions.
+- Natural scheduler execution on Elixer-Dev (2026-12-24, permanent job only):
+  the 16:00 UTC run of `elixer-hourly-maintenance` succeeded in
+  `cron.job_run_details` (jobid 1, runid 3, started `16:00:00.150` UTC, ended
+  `16:00:00.564` UTC, return `CALL`). The corresponding durable audit row
+  `ab42e071-9651-44db-921c-62090f19fa18` is `succeeded` with
+  `expired_batches=0`, `reminders_created=0`, `breaks_activated=0`,
+  `users_processed=0`, and no error. The job remains active and is the only
+  `cron.job` row; one run-detail row and one audit row exist with no errors or
+  duplicate/unexpected job state.
+- Final verification on 2026-12-24 (fresh disposable local container only, not
+  Elixer-Dev/production): `supabase/postgres:17.4.1.075` applied local chain
+  `001`–`003` + `016`–`020` (with local `pg_cron` 1.6 enabled, `dblink`, and a
+  disposable low-privilege concurrency login), then all four SQL suites passed:
+  `coins_streaks.test.sql` 274 assertions, authenticated 12, scheduler 21,
+  concurrency 59; no FAIL/assertion errors. Post-test fixture counts were zero
+  for `auth.users`, all coin/break/notification tables, and maintenance runs.
+  TypeScript exited 0; Jest passed 9 suites / 66 tests; Expo web export succeeded
+  with 24 bundles and 20 assets; Vitest passed 300 tests with the known Windows
+  executable-mode failure in `localMigrationStrategy.test.ts`; Expo ESLint
+  reported 10 pre-existing errors and 18 warnings in unrelated unchanged lines
+  and its auto-generated `apps/mobile/eslint.config.js` was removed afterward.
+  Native Android/iOS runtime testing could not run on this Windows host: no
+  Android SDK/adb/emulator/AVD or connected device is installed, and no
+  Xcode/iOS toolchain exists on Windows. Native Metro JS exports still succeeded
+  for both `--platform android` and `--platform ios` (one bundle each).
+- Historical mobile verification on 2026-12-22 (earlier workspace state):
+  TypeScript typecheck passed; Jest passed 19 suites / 202 tests; Expo lint
+  reported 0 errors and 36 warnings at that time. The final 2026-12-24 full lint
+  result is recorded above (10 pre-existing errors, 18 warnings).
 
 ## Prepared local migrations (integrated into dev as 016–020)
 
@@ -136,49 +183,17 @@ with different capacity migration names
 `dynamic_capacity_constraints_and_snapshot_integrity`,
 `capacity_approval_compatibility_and_snapshot_integrity`). Remote `013`–`015`
 must not be replaced or rewritten. The local chain was renumbered to `016`–`020`,
-the first versions not present remotely, and remains unapplied pending approval.
+the first versions not present remotely, and was applied to Elixer-Dev on
+2026-12-24 after explicit approval.
 
-## Remaining steps
+## Remaining follow-ups
 
-1. Operator prerequisite for Elixer-Dev: remote `pg_cron` is not installed and
-   schema `cron` is absent (checked read-only on 2026-12-22). Enable pg_cron in
-   the Supabase Dashboard (Integrations -> Cron or Database -> Extensions), or
-   as a privileged administrator run `create extension if not exists pg_cron
-   with schema pg_catalog; grant usage on schema cron to postgres; grant all
-   privileges on all tables in schema cron to postgres;`. Verify `cron.job` is
-   accessible. Remote `postgres` is not a superuser; `supabase_admin` is.
-2. Local disposable database verification (completed 2026-12-22): local chain
-   `001`–`003` + `016`–`020` applied in the disposable `postgres` database, and
-   all four SQL suites passed in the local Docker container:
-   `coins_streaks.test.sql` (274 assertions),
-   `coins_streaks_authenticated.test.sql` (12 assertions),
-   `coins_streaks_maintenance_scheduler.test.sql` (21 assertions), and
-   `coins_streaks_concurrency.test.sql` (59 assertions). Local pg_cron execution
-   of `CALL public.elixer_run_scheduled_maintenance()` was also verified for
-   both durable success and controlled-failure audit paths. Repeat in an approved
-   environment before relying on the result for Elixer-Dev.
-3. Obtain explicit product-owner approval before applying any local forward
-   migrations to Elixer-Dev. First resolve the `013`–`015` version collision:
-   remote already has capacity migrations at versions `013`–`015` with different
-   names; do not repair or rewrite remote `004`–`015`. Renumber the local POI/coins
-   chain after product-owner confirmation, then verify only the new version
-   numbers are pending. No remote writes have been performed.
-4. After approval, verify post-migration state: POI ACLs/triggers/policies,
-   preserved capacity tables/functions/trigger, coins tables/RLS/grants,
-   reward-tier trigger, `user_poi_status_history` trigger/backfill, and the
-   hourly `elixer-hourly-maintenance` job:
-   `select jobid, jobname, schedule, command, active from cron.job where jobname = 'elixer-hourly-maintenance';`
-   Confirm recent runs in `public.elixer_maintenance_runs` and
-   `cron.job_run_details`. If pg_cron cannot be enabled, deployment is blocked
-   rather than silently unscheduled.
-5. Run the SQL verification suite in an approved environment and record output.
-6. Perform authenticated runtime smoke tests: sign in, `elixer_sync_state`,
-   `elixer_get_overview`, task completion and reward crediting, protected break
-   purchase/cancel/refund, expiry behavior, notification read, and cross-user/
-   unauthenticated access denial. Local database-role checks completed on
-   2026-12-22 (12 assertions), but full Expo -> Supabase Auth/PostgREST runtime
-   smoke testing remains pending because no local Supabase API/Expo runtime is
-   configured and Elixer-Dev/production are out of scope.
-7. Mobile checks completed locally on 2026-12-22: TypeScript passed, Jest passed
-   19 suites / 202 tests, and Expo lint passed with 0 errors and 36 pre-existing
-   warnings outside this work.
+1. Decide whether to backfill `statements` on migration-history rows `016`–`020`
+   (currently `NULL`) if audit tooling requires full statement history. Versions
+   and names are recorded and the schema is applied.
+2. Native Android and iOS smoke tests remain unperformed because the required
+   SDK, emulator/simulator, device, and macOS/Xcode tooling are unavailable on
+   this host; browser runtime tests are recorded above.
+3. Existing ESLint baseline errors/warnings in unrelated code remain (10 errors,
+   18 warnings on the final run); address separately if lint becomes a required
+   gate.
