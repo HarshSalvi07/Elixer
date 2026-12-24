@@ -33,6 +33,11 @@ type PoiGoalState = {
   priority: UserPoiPriority;
 };
 
+function normalizeGoalText(value: string): string | null {
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 export function PoiSelectionForm() {
   const { colors, spacing, radius, typography } = useTheme();
   const insets = useSafeAreaInsets();
@@ -215,13 +220,11 @@ export function PoiSelectionForm() {
           target: '',
           priority: 'medium' as const,
         };
-        await updateUserPOISelection(
-          userId,
-          poiId,
-          goal.baseline,
-          goal.target,
-          goal.priority,
-        );
+        await updateUserPOISelection(userId, poiId, {
+          baseline: normalizeGoalText(goal.baseline),
+          target: normalizeGoalText(goal.target),
+          priority: goal.priority,
+        });
       }
 
       for (const poiId of toUpdate) {
@@ -230,13 +233,11 @@ export function PoiSelectionForm() {
           target: '',
           priority: 'medium' as const,
         };
-        await updateUserPOISelection(
-          userId,
-          poiId,
-          goal.baseline,
-          goal.target,
-          goal.priority,
-        );
+        await updateUserPOISelection(userId, poiId, {
+          baseline: normalizeGoalText(goal.baseline),
+          target: normalizeGoalText(goal.target),
+          priority: goal.priority,
+        });
       }
 
       for (const poiId of toRemove) {
