@@ -63,6 +63,19 @@ delete from public.elixer_maintenance_runs
 where started_at >= (
   select started_at from elixer_maintenance_test_context
 );
+select set_config(
+  'request.jwt.claim.sub',
+  'f1111111-1111-4111-8111-111111111111',
+  false
+);
+select set_config(
+  'request.jwt.claims',
+  jsonb_build_object(
+    'sub', 'f1111111-1111-4111-8111-111111111111',
+    'role', 'authenticated'
+  )::text,
+  false
+);
 delete from auth.users
 where id in (
   'f1111111-1111-4111-8111-111111111111',
@@ -115,6 +128,13 @@ begin
   -- maintenance worker fails after it has performed expiry work.
   alter table public.user_pois
     disable trigger elixer_record_user_poi_history;
+
+  perform set_config('request.jwt.claim.sub', v_bad_user::text, true);
+  perform set_config(
+    'request.jwt.claims',
+    jsonb_build_object('sub', v_bad_user, 'role', 'authenticated')::text,
+    true
+  );
 
   insert into public.user_pois (
     user_id, poi_id, baseline, target, priority, status
@@ -406,6 +426,19 @@ end;
 $repeated_assertions$;
 
 -- Clean up committed fixtures and the audit rows created by this test.
+select set_config(
+  'request.jwt.claim.sub',
+  'f1111111-1111-4111-8111-111111111111',
+  false
+);
+select set_config(
+  'request.jwt.claims',
+  jsonb_build_object(
+    'sub', 'f1111111-1111-4111-8111-111111111111',
+    'role', 'authenticated'
+  )::text,
+  false
+);
 begin;
 delete from public.elixer_maintenance_runs
 where started_at >= (

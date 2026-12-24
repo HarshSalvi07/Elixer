@@ -232,6 +232,19 @@ begin
 end;
 $cleanup_connections$;
 
+select set_config(
+  'request.jwt.claim.sub',
+  'e1111111-1111-4111-8111-111111111111',
+  false
+);
+select set_config(
+  'request.jwt.claims',
+  jsonb_build_object(
+    'sub', 'e1111111-1111-4111-8111-111111111111',
+    'role', 'authenticated'
+  )::text,
+  false
+);
 delete from auth.users
 where id in (
   'e1111111-1111-4111-8111-111111111111',
@@ -363,6 +376,12 @@ begin
   );
 
   -- B: tasks for competing completion and completion-vs-sync checks.
+  perform set_config('request.jwt.claim.sub', v_b::text, true);
+  perform set_config(
+    'request.jwt.claims',
+    jsonb_build_object('sub', v_b, 'role', 'authenticated')::text,
+    true
+  );
   insert into public.user_pois (
     user_id, poi_id, baseline, target, priority, status
   )
@@ -1142,6 +1161,19 @@ $weekly_limit_race$;
 select dblink_disconnect('c1');
 select dblink_disconnect('c2');
 
+select set_config(
+  'request.jwt.claim.sub',
+  'e1111111-1111-4111-8111-111111111111',
+  false
+);
+select set_config(
+  'request.jwt.claims',
+  jsonb_build_object(
+    'sub', 'e1111111-1111-4111-8111-111111111111',
+    'role', 'authenticated'
+  )::text,
+  false
+);
 delete from auth.users
 where id in (
   'e1111111-1111-4111-8111-111111111111',

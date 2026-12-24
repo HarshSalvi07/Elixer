@@ -118,6 +118,7 @@ declare
 begin
   perform pg_temp.create_test_user(v_user_a, 'auth-runtime-a@example.com');
   perform pg_temp.create_test_user(v_user_b, 'auth-runtime-b@example.com');
+  perform pg_temp.act_as(v_user_a);
 
   insert into public.user_pois (
     user_id, poi_id, baseline, target, priority, status
