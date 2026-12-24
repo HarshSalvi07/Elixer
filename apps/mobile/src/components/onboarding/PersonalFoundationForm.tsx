@@ -2,7 +2,6 @@ import { GradientButton } from "@/components/ui/GradientButton";
 import { useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
-  Alert,
   Pressable,
   StyleSheet,
   Text,
@@ -13,6 +12,7 @@ import {
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/providers/AuthProvider";
+import { showAlert } from "@/lib/alerts";
 import { isOnboardingPreview, ONBOARDING_PREVIEW_BANNER } from "@/lib/onboarding-preview";
 import { signOut } from "@/services/auth/auth.service";
 import { savePersonalFoundation } from "@/services/profile/profile.service";
@@ -207,7 +207,7 @@ export function PersonalFoundationForm() {
     const { error } = await signOut();
 
     if (error) {
-      Alert.alert("Sign out failed", error.message);
+      showAlert("Sign out failed", error.message);
       return;
     }
 

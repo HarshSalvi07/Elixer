@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { showAlert } from '@/lib/alerts';
 import { signOut } from '@/services/auth/auth.service';
 import { useAuth } from '@/providers/AuthProvider';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -24,10 +24,10 @@ export default function ProfileScreen() {
       const { error } = await signOut();
 
       if (error) {
-        Alert.alert('Sign out failed', error.message);
+        showAlert('Sign out failed', error.message);
       }
     } catch {
-      Alert.alert('Error', 'Something went wrong while signing out.');
+      showAlert('Error', 'Something went wrong while signing out.');
     } finally {
       setLoading(false);
     }

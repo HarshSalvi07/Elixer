@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ComponentRef } from 'react';
 import {
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -121,6 +122,8 @@ export function WheelColumn<T extends string | number>({
         nestedScrollEnabled
         scrollEnabled={!disabled}
         bounces={false}
+        onScroll={Platform.OS === 'web' ? commitOffset : undefined}
+        scrollEventThrottle={Platform.OS === 'web' ? 16 : undefined}
         onMomentumScrollEnd={commitOffset}
         onScrollEndDrag={commitOffset}
       >
