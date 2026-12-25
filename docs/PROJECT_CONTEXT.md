@@ -268,9 +268,15 @@ CI workflow bootstrap on `feat/ci-workflow` (2026-12-25, local checks only):
   as `supabase_admin`: 274 base, 12 authenticated, 59 concurrency, and 21
   scheduler assertions passed. Inside the database container the dblink
   connection targets `127.0.0.1:5432`; outer CI clients use `127.0.0.1:54322`.
-- Branch protection and PR settings still require repository administrator
-  configuration in GitHub. Push and PR publication remain pending available Git
-  credentials; the workflow itself does not deploy anything.
+- Publication on 2026-12-25: pushed `feat/dashboard` and `feat/ci-workflow`
+  to `origin` and opened PR #16 and PR #17 into `dev`. PR #17 CI run
+  `51782998131` passed all four jobs (`Lint and TypeScript`, `Unit tests`,
+  `Expo build validation`, `SQL migrations and tests`). PR #16 had no checks
+  because the workflow was not yet present on `dev`; update the branch after
+  PR #17 merges. GitHub API inspection returned 404 for branch protection on
+  both `dev` and `main`, and the authenticated collaborator has no repository
+  admin permission, so an administrator must configure protection and required
+  checks. The workflow itself does not deploy anything.
 
 ## Important constraints
 
