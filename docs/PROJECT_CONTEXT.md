@@ -243,6 +243,41 @@ Xcode/iOS toolchain exists on Windows. Native Metro JS exports still succeeded
 for both `--platform android` and `--platform ios` (one bundle each). SQL suites
 were rerun as described above.
 
+CI workflow bootstrap on `feat/ci-workflow` (2026-12-25, local checks only):
+- Added committed `apps/mobile/eslint.config.js` and nullable lint dependencies
+  `eslint` / `eslint-config-expo`; fixed the 10 pre-existing lint errors with
+  targeted JSX escaping, an `app/index.tsx` dependency cleanup, and narrow
+  `set-state-in-effect` suppressions for existing async/hydration effects. Lint
+  now exits 0 with the 18 pre-existing warnings.
+- Mobile Jest passed 9 suites / 66 tests. Root Vitest passed 301 tests after
+  skipping the POSIX executable-bit assertion on Windows; Linux retains that
+  check. Mobile and root TypeScript checks passed. `expo export --platform all`
+  succeeded for iOS, Android, and web bundles using non-secret placeholder
+  Supabase values.
+- Added `.github/workflows/ci.yml` with `Lint and TypeScript`, `Unit tests`,
+  `Expo build validation`, and `SQL migrations and tests` jobs, plus
+  `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`,
+  `docs/CI_CD_WORKFLOW.md`, and `docs/INCIDENT_RESPONSE.md`. No deployment,
+  image publishing, Dockerfiles, backend/admin services, or staging environment
+  exist in the repository; those remain owner decisions.
+- SQL CI job uses the disposable `supabase/postgres:17.4.1.075` image. Local
+  parity validation on 2026-12-25 reset the disposable `public` schema (to remove
+  the image's auto-expose default privileges that conflict with migration `016`),
+  enabled `pg_cron`, applied the full `001`-`020` chain in single transactions,
+  installed `dblink`, created `elixer_concurrency_login`, and ran the four suites
+  as `supabase_admin`: 274 base, 12 authenticated, 59 concurrency, and 21
+  scheduler assertions passed. Inside the database container the dblink
+  connection targets `127.0.0.1:5432`; outer CI clients use `127.0.0.1:54322`.
+- Publication on 2026-12-25: pushed `feat/dashboard` and `feat/ci-workflow`
+  to `origin` and opened PR #16 and PR #17 into `dev`. PR #17 CI run
+  `51782998131` passed all four jobs (`Lint and TypeScript`, `Unit tests`,
+  `Expo build validation`, `SQL migrations and tests`). PR #16 had no checks
+  because the workflow was not yet present on `dev`; update the branch after
+  PR #17 merges. GitHub API inspection returned 404 for branch protection on
+  both `dev` and `main`, and the authenticated collaborator has no repository
+  admin permission, so an administrator must configure protection and required
+  checks. The workflow itself does not deploy anything.
+
 ## Important constraints
 
 - Do not apply SQL or contact a database without explicit authorization.
