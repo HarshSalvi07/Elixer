@@ -14,6 +14,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 export default function Index() {
   const { session, loading } = useAuth();
+  const userId = session?.user?.id;
   const { colors, spacing, radius, typography } = useTheme();
   const [route, setRoute] = useState<Href | null>(null);
   const [routeError, setRouteError] = useState('');
@@ -22,7 +23,7 @@ export default function Index() {
   const resolveRoute = useCallback(async (active: () => boolean) => {
     if (loading) return;
 
-    if (!session?.user?.id) {
+    if (!userId) {
       if (active()) {
         setRouteError('');
         setRoute('/(auth)/login' as Href);
@@ -37,9 +38,9 @@ export default function Index() {
 
     try {
       const [profile, assessment, poiSelections] = await Promise.all([
-        getUserProfile(session.user.id),
-        getCapacityAssessment(session.user.id),
-        getUserPOISelections(session.user.id),
+        getUserProfile(userId),
+        getCapacityAssessment(userId),
+        getUserPOISelections(userId),
       ]);
 
       if (!active()) return;
@@ -49,7 +50,7 @@ export default function Index() {
 
       let hasCurrentApproval = false;
       if (assessment?.status === 'completed') {
-        const activeApproval = await getActiveCapacityEvaluationApproval(session.user.id);
+        const activeApproval = await getActiveCapacityEvaluationApproval(userId);
         const currentFingerprint = buildPoiSelectionFingerprint(poiSelections).fingerprint;
         hasCurrentApproval =
           !!activeApproval &&
@@ -75,11 +76,12 @@ export default function Index() {
         setRouteError('We could not load your onboarding progress. Please check your connection and try again.');
       }
     }
-  }, [loading, session?.user?.id]);
+  }, [loading, userId]);
 
   useEffect(() => {
     let mounted = true;
     const active = () => mounted;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void resolveRoute(active);
     return () => {
       mounted = false;

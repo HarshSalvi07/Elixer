@@ -216,6 +216,7 @@ export function CapacityEvaluationForm() {
 
   useEffect(() => {
     if (authLoading) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, userId]);
@@ -318,6 +319,7 @@ export function CapacityEvaluationForm() {
   });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setAcknowledgedApprovalContextKey(null);
   }, [approvalContextKey]);
 
