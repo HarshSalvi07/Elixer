@@ -282,11 +282,11 @@ export function PersonalFoundationForm() {
             },
           ]}
         >
-          Let's get to know you
+          Let&apos;s get to know you
         </Text>
 
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          We'll use these details to establish your personal foundation. You can
+          We&apos;ll use these details to establish your personal foundation. You can
           update them later.
         </Text>
 
@@ -396,7 +396,7 @@ export function PersonalFoundationForm() {
 
         <Text style={[styles.helperText, { color: colors.textMuted }]}>
           Your weight is required for establishing certain physical baselines.
-          It isn't a judgment of your progress or worth.
+          It isn&apos;t a judgment of your progress or worth.
         </Text>
 
         {/* Validation error */}

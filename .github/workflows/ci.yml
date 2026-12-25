@@ -1,0 +1,185 @@
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+  push:
+    branches:
+      - dev
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-analysis:
+    name: Lint and TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint mobile app
+        run: npm run lint --workspace @elixer/mobile
+
+      - name: Generate Expo TypeScript declarations
+        run: npm exec --workspace @elixer/mobile -- expo customize tsconfig.json
+
+      - name: Type-check mobile app
+        run: node node_modules/typescript/bin/tsc --noEmit -p apps/mobile/tsconfig.json
+
+      - name: Type-check root test configuration
+        run: node node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
+
+  tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run mobile Jest suite
+        run: npm run test --workspace @elixer/mobile -- --runInBand
+
+      - name: Run root Vitest suite
+        run: npm test -- --run
+
+  build:
+    name: Expo build validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Export web, Android, and iOS bundles
+        run: npm exec --workspace @elixer/mobile -- expo export --platform all --output-dir dist/ci-export
+
+  database:
+    name: SQL migrations and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: supabase/postgres:17.4.1.075
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 54322:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 54322
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DBLINK_CONNSTR: postgresql://elixer_concurrency_login:elixer_ci_local_test@127.0.0.1:5432/postgres
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client
+
+      - name: Wait for disposable database
+        run: |
+          until pg_isready -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE"; do
+            sleep 2
+          done
+
+      - name: Enable pg_cron for the disposable database
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          create extension if not exists pg_cron with schema pg_catalog;
+          grant usage on schema cron to postgres;
+          grant all privileges on all tables in schema cron to postgres;
+          SQL
+
+      - name: Reset disposable public schema
+        run: |
+          # The image's auto-expose defaults differ from the managed project.
+          # Recreating public removes those defaults and matches the documented
+          # clean local verification strategy used before applying migrations.
+          psql -v ON_ERROR_STOP=1 -c "drop schema if exists public cascade; create schema public;"
+
+      - name: Apply migrations 001-020
+        run: |
+          for migration in supabase/migrations/*.sql; do
+            echo "::group::Applying ${migration##*/}"
+            psql -v ON_ERROR_STOP=1 --single-transaction -f "$migration"
+            echo "::endgroup::"
+          done
+
+      - name: Configure disposable test roles and extensions
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          create extension if not exists dblink with schema public;
+          grant usage on schema public to authenticated, anon;
+          create role elixer_concurrency_login
+            login
+            password 'elixer_ci_local_test'
+            nosuperuser
+            nocreatedb
+            nocreaterole
+            noinherit;
+          grant authenticated to elixer_concurrency_login;
+          SQL
+
+      - name: Run SQL verification suites
+        env:
+          # dblink runs inside the container against its trust-auth local
+          # socket, so the outer test session must be a superuser.
+          PGUSER: supabase_admin
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/coins_streaks.test.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/coins_streaks_authenticated.test.sql
+          psql -v ON_ERROR_STOP=1 \
+            -v dblink_connstr="$DBLINK_CONNSTR" \
+            -f supabase/tests/coins_streaks_concurrency.test.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/coins_streaks_maintenance_scheduler.test.sql

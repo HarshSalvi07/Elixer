@@ -183,7 +183,7 @@ export default function LoginScreen() {
             style={styles.linkButton}
           >
             <Text style={[styles.linkText, { color: colors.primary }]}>
-              Don't have an account? Sign up
+              Don&apos;t have an account? Sign up
             </Text>
           </Pressable>
         </View>
