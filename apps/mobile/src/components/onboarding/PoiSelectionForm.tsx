@@ -8,12 +8,14 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { useRouter } from 'expo-router';
 
 import { PoiGoalInputs } from '@/components/onboarding/PoiGoalInputs';
 import { PoiOptionCard } from '@/components/onboarding/PoiOptionCard';
 import { PoiPrioritySelector } from '@/components/onboarding/PoiPrioritySelector';
 import { GradientButton } from '@/components/ui/GradientButton';
 import { useAuth } from '@/providers/AuthProvider';
+import { ONBOARDING_STAGE } from '@/services/onboarding/onboarding.service';
 import {
   addUserPOISelection,
   getActivePOICatalogue,
@@ -21,6 +23,7 @@ import {
   removeUserPOISelection,
   updateUserPOISelection,
 } from '@/services/poi/poi.service';
+import { updateOnboardingStage } from '@/services/profile/profile.service';
 import type { PoiCatalogueItem, UserPoiPriority } from '@/services/poi/poi.types';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -39,6 +42,7 @@ export function PoiSelectionForm() {
   const { colors, spacing, radius, typography } = useTheme();
   const { width } = useWindowDimensions();
   const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
   const userId = user?.id;
 
   const [catalogue, setCatalogue] = useState<PoiCatalogueItem[]>([]);
@@ -178,6 +182,7 @@ export function PoiSelectionForm() {
     setError('');
 
     let nextSavedIds = [...savedPoiIds];
+    let selectionsSaved = false;
 
     try {
       const freshSelections = await getUserPOISelections(userId);
@@ -233,14 +238,24 @@ export function PoiSelectionForm() {
       }
 
       setSavedPoiIds(nextSavedIds);
-      Alert.alert('Selections saved', 'Your growth areas have been saved.');
+      selectionsSaved = true;
+
+      await updateOnboardingStage(userId, ONBOARDING_STAGE.POI_SELECTION);
     } catch (saveError) {
       console.error('POI selection save error:', saveError);
       setSavedPoiIds(nextSavedIds);
-      setError('We could not save your selections. Please try again.');
+      setError(
+        selectionsSaved
+          ? 'Your selections were saved, but we could not finish onboarding. Please try again.'
+          : 'We could not save your selections. Please try again.',
+      );
+      return;
     } finally {
       setIsSaving(false);
     }
+
+    Alert.alert('Selections saved', 'Your growth areas have been saved.');
+    router.replace('/(tabs)');
   };
 
   return (

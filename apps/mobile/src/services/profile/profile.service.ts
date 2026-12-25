@@ -10,6 +10,49 @@ export type PersonalFoundationData = {
   completed_stage: number;
 };
 
+export type UserProfile = PersonalFoundationData & {
+  user_id: string;
+  created_at: string;
+  updated_at: string;
+};
+
+export async function getUserProfile(
+  userId: string,
+): Promise<UserProfile | null> {
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .select('*')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  return (data as UserProfile | null) ?? null;
+}
+
+export async function updateOnboardingStage(
+  userId: string,
+  completedStage: number,
+): Promise<UserProfile> {
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .update({
+      completed_stage: completedStage,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('user_id', userId)
+    .select('*')
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  return data as UserProfile;
+}
+
 export async function savePersonalFoundation(
   userId: string,
   profileData: PersonalFoundationData,
