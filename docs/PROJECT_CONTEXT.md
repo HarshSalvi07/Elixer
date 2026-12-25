@@ -268,15 +268,21 @@ CI workflow bootstrap on `feat/ci-workflow` (2026-12-25, local checks only):
   as `supabase_admin`: 274 base, 12 authenticated, 59 concurrency, and 21
   scheduler assertions passed. Inside the database container the dblink
   connection targets `127.0.0.1:5432`; outer CI clients use `127.0.0.1:54322`.
-- Publication on 2026-12-25: pushed `feat/dashboard` and `feat/ci-workflow`
-  to `origin` and opened PR #16 and PR #17 into `dev`. PR #17 CI run
-  `51782998131` passed all four jobs (`Lint and TypeScript`, `Unit tests`,
-  `Expo build validation`, `SQL migrations and tests`). PR #16 had no checks
-  because the workflow was not yet present on `dev`; update the branch after
-  PR #17 merges. GitHub API inspection returned 404 for branch protection on
-  both `dev` and `main`, and the authenticated collaborator has no repository
-  admin permission, so an administrator must configure protection and required
-  checks. The workflow itself does not deploy anything.
+- Integration on 2026-12-25: PR #17 (`feat/ci-workflow`) passed CI run
+  `51783380098` and merged into `dev` at `cc9cfcc`. PR #16 (`feat/dashboard`)
+  was updated with `origin/dev` at `96020ff`, passed CI run `51784240341`, and
+  merged into `dev` at `c5dff36`. Post-merge `dev` CI run `51785111859` passed
+  all four jobs (`Lint and TypeScript`, `Unit tests`, `Expo build validation`,
+  `SQL migrations and tests`). The merges were authorized for `dev` only;
+  `main` remained at `c609ad6` and no production release or remote database
+  change was performed. Both PRs were merged after diff review and green CI
+  with user authorization; GitHub recorded no formal approvals.
+- GitHub API inspection returned 404 for branch protection on both `dev` and
+  `main`, and the authenticated collaborator has no repository admin
+  permission, so an administrator must configure protection and required
+  checks. The workflow itself does not deploy anything. A follow-up governance
+  change adds `.github/CODEOWNERS`, pins workflow actions to full commit SHAs,
+  and records the completed integration status.
 
 ## Important constraints
 
@@ -301,8 +307,7 @@ CI workflow bootstrap on `feat/ci-workflow` (2026-12-25, local checks only):
 - Local SQL verification used only disposable Docker containers
   (`elixer-sql-test` on 2026-12-22 and `elixer-sql-verify-20261224` on
   2026-12-24); neither is connected to Elixer-Dev or production.
-- `expo lint` auto-generates `apps/mobile/eslint.config.js` when no config is
-  committed; remove that generated file after lint runs unless it is intentionally
-  adopted.
+- `apps/mobile/eslint.config.js` is intentionally committed so Expo lint uses a
+  reproducible configuration; do not delete it or rely on auto-generation in CI.
 - Pre-existing lint failures outside the POI work remain; do not conflate them
   with POI changes.

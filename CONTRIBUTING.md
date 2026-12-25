@@ -66,6 +66,7 @@ On Windows PowerShell, set the two variables with `$env:EXPO_PUBLIC_SUPABASE_URL
 - At least one reviewer must approve; the repository owner approves release PRs into `main`.
 - Required CI checks are `Lint and TypeScript`, `Unit tests`, `Expo build validation`, and `SQL migrations and tests`.
 - Do not bypass required checks. Fix the branch or document an owner-approved exception.
+- `.github/CODEOWNERS` requests the repository owner for all paths; an administrator must enable required Code Owner review for it to be enforced.
 - Branch protection on `dev` and `main` must be configured by a repository administrator; CI cannot enable it. See `docs/CI_CD_WORKFLOW.md`.
 
 ## Incidents

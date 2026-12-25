@@ -12,7 +12,7 @@ Triggers:
 - Pushes to `dev` or `main`
 - Manual `workflow_dispatch`
 
-The workflow has read-only repository permissions, uses a Node.js 22 cache, and cancels superseded runs on the same pull request or ref. It does not publish packages, images, or deployments and does not use Supabase credentials.
+The workflow has read-only repository permissions, uses a Node.js 22 cache, pins third-party actions (`actions/checkout` and `actions/setup-node` v4.4.0) to full commit SHAs, and cancels superseded runs on the same pull request or ref. It does not publish packages, images, or deployments and does not use Supabase credentials.
 
 | Check | What it runs |
 | --- | --- |
@@ -54,6 +54,7 @@ CI cannot configure repository protection. A repository administrator must apply
 
 - Require a pull request before merging.
 - Require at least one approval; require the repository owner for release PRs into `main`.
+- Require review from Code Owners; `.github/CODEOWNERS` requests the repository owner for all paths.
 - Dismiss stale approvals when new commits are pushed.
 - Require branches to be up to date before merging.
 - Require conversation resolution.
@@ -61,7 +62,7 @@ CI cannot configure repository protection. A repository administrator must apply
 - Disallow force pushes and branch deletion.
 - Restrict direct pushes and bypass permissions to repository administrators.
 
-These settings remain unverified until an administrator configures them in GitHub. Do not report branch protection as enabled from the workflow file alone.
+As of 2026-12-25, GitHub API inspection returned 404 for branch protection on both `dev` and `main`. These settings remain unverified until an administrator configures them in GitHub. Do not report branch protection as enabled from the workflow file, `CODEOWNERS`, or the CI run alone.
 
 ## Staging and deployment gap assessment
 
