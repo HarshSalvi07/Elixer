@@ -8,9 +8,33 @@ vi.mock('@/lib/supabase/client', () => ({
   supabase: { from: mocks.from },
 }));
 
-import { updateOnboardingStage } from '@/services/profile/profile.service';
+import {
+  updateOnboardingStage,
+  updateProfileDetails,
+  type ProfileDetailsInput,
+  type UserProfile,
+} from '@/services/profile/profile.service';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
+
+const PROFILE_DETAILS: ProfileDetailsInput = {
+  preferred_name: 'Asha',
+  age: 29,
+  gender: 'Female',
+  height_cm: 165,
+  weight_kg: 62.5,
+};
+
+function makeStoredProfile(overrides: Partial<UserProfile> = {}): UserProfile {
+  return {
+    user_id: USER_ID,
+    ...PROFILE_DETAILS,
+    completed_stage: 4,
+    created_at: '2026-12-01T10:00:00.000Z',
+    updated_at: '2026-12-24T10:00:00.000Z',
+    ...overrides,
+  };
+}
 
 type QueryResult = { data: unknown; error: unknown };
 
@@ -95,5 +119,85 @@ describe('updateOnboardingStage persistence', () => {
 
     await expect(updateOnboardingStage(USER_ID, 4)).resolves.toBeUndefined();
     expect(mocks.from).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('updateProfileDetails persistence', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('updates the existing profile and returns the persisted row', async () => {
+    const storedProfile = makeStoredProfile();
+    const updateQuery = makeQuery({ data: storedProfile, error: null });
+    mocks.from.mockReturnValueOnce(updateQuery);
+
+    const result = await updateProfileDetails(USER_ID, PROFILE_DETAILS);
+
+    expect(result).toEqual(storedProfile);
+    expect(mocks.from).toHaveBeenCalledWith('user_profiles');
+    expect(updateQuery.eq).toHaveBeenCalledWith('user_id', USER_ID);
+    expect(updateQuery.select).toHaveBeenCalledWith(
+      'user_id, preferred_name, age, gender, height_cm, weight_kg, completed_stage, created_at, updated_at',
+    );
+    expect(updateQuery.single).toHaveBeenCalledTimes(1);
+  });
+
+  it('writes only allowlisted profile fields and strips protected fields', async () => {
+    const updateQuery = makeQuery({
+      data: makeStoredProfile(),
+      error: null,
+    });
+    mocks.from.mockReturnValueOnce(updateQuery);
+
+    const maliciousInput = {
+      ...PROFILE_DETAILS,
+      user_id: 'attacker',
+      completed_stage: 99,
+      timezone: 'Pacific/Auckland',
+      created_at: '1999-01-01T00:00:00.000Z',
+      updated_at: '1999-01-01T00:00:00.000Z',
+    } as ProfileDetailsInput;
+
+    await updateProfileDetails(USER_ID, maliciousInput);
+
+    const payload = updateQuery.update.mock.calls[0][0];
+    expect(payload).toEqual(PROFILE_DETAILS);
+    expect(payload).not.toHaveProperty('user_id');
+    expect(payload).not.toHaveProperty('completed_stage');
+    expect(payload).not.toHaveProperty('timezone');
+    expect(payload).not.toHaveProperty('created_at');
+    expect(payload).not.toHaveProperty('updated_at');
+    expect(updateQuery.upsert).toBeUndefined();
+  });
+
+  it('rejects when the database update fails', async () => {
+    const updateQuery = makeQuery({ data: null, error: new Error('offline') });
+    mocks.from.mockReturnValueOnce(updateQuery);
+
+    await expect(updateProfileDetails(USER_ID, PROFILE_DETAILS)).rejects.toThrow(
+      'offline',
+    );
+  });
+
+  it('rejects when the update returns no persisted row', async () => {
+    const updateQuery = makeQuery({ data: null, error: null });
+    mocks.from.mockReturnValueOnce(updateQuery);
+
+    await expect(updateProfileDetails(USER_ID, PROFILE_DETAILS)).rejects.toThrow(
+      /confirm|saved|persist/i,
+    );
+  });
+
+  it('rejects when the persisted row does not match the submitted details', async () => {
+    const updateQuery = makeQuery({
+      data: makeStoredProfile({ weight_kg: 70 }),
+      error: null,
+    });
+    mocks.from.mockReturnValueOnce(updateQuery);
+
+    await expect(updateProfileDetails(USER_ID, PROFILE_DETAILS)).rejects.toThrow(
+      /confirm|saved|persist/i,
+    );
   });
 });
