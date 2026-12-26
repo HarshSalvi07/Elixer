@@ -2,7 +2,6 @@ import { GradientButton } from "@/components/ui/GradientButton";
 import { useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
-  Alert,
   Pressable,
   StyleSheet,
   Text,
@@ -13,6 +12,7 @@ import {
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/providers/AuthProvider";
+import { showAlert } from "@/lib/alerts";
 import { isOnboardingPreview, ONBOARDING_PREVIEW_BANNER } from "@/lib/onboarding-preview";
 import { signOut } from "@/services/auth/auth.service";
 import { savePersonalFoundation } from "@/services/profile/profile.service";
@@ -207,7 +207,7 @@ export function PersonalFoundationForm() {
     const { error } = await signOut();
 
     if (error) {
-      Alert.alert("Sign out failed", error.message);
+      showAlert("Sign out failed", error.message);
       return;
     }
 
@@ -282,11 +282,11 @@ export function PersonalFoundationForm() {
             },
           ]}
         >
-          Let's get to know you
+          Let&apos;s get to know you
         </Text>
 
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          We'll use these details to establish your personal foundation. You can
+          We&apos;ll use these details to establish your personal foundation. You can
           update them later.
         </Text>
 
@@ -396,7 +396,7 @@ export function PersonalFoundationForm() {
 
         <Text style={[styles.helperText, { color: colors.textMuted }]}>
           Your weight is required for establishing certain physical baselines.
-          It isn't a judgment of your progress or worth.
+          It isn&apos;t a judgment of your progress or worth.
         </Text>
 
         {/* Validation error */}

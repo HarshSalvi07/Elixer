@@ -6,7 +6,12 @@ import React, {
 } from 'react';
 
 import { useColorScheme } from 'react-native';
-import { Colors, type ThemeMode } from './colors';
+import {
+  Colors,
+  DashboardColors,
+  type DashboardPalette,
+  type ThemeMode,
+} from './colors';
 import { Spacing } from './spacing';
 import { Radius } from './radius';
 import { Typography } from './typography';
@@ -14,6 +19,7 @@ import { Typography } from './typography';
 type ThemeContextValue = {
   mode: ThemeMode;
   colors: (typeof Colors)[ThemeMode];
+  dashboard: DashboardPalette;
   spacing: typeof Spacing;
   radius: typeof Radius;
   typography: typeof Typography;
@@ -35,6 +41,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     () => ({
       mode,
       colors: Colors[mode],
+      dashboard: DashboardColors,
       spacing: Spacing,
       radius: Radius,
       typography: Typography,

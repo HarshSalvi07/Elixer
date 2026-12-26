@@ -9,7 +9,12 @@ export type PoiCatalogueItem = {
 };
 
 export type UserPoiPriority = 'low' | 'medium' | 'high';
-export type UserPoiStatus = 'selected' | 'active' | 'paused' | 'completed';
+export type UserPoiStatus =
+  | 'selected'
+  | 'active'
+  | 'paused'
+  | 'completed'
+  | 'archived';
 
 export type UserPoiSelection = {
   id: string;
@@ -21,6 +26,13 @@ export type UserPoiSelection = {
   status: UserPoiStatus;
   created_at: string;
   updated_at: string;
+};
+
+export type UserPoiSelectionUpdate = {
+  baseline?: string | null;
+  target?: string | null;
+  priority?: UserPoiPriority;
+  status?: UserPoiStatus;
 };
 
 export type UserPoiSelectionWithCatalogue = UserPoiSelection & {

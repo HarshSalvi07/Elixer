@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { GradientButton } from '@/components/ui/GradientButton';
 import { useAuth } from '@/providers/AuthProvider';
+import { showAlert } from '@/lib/alerts';
 import { isOnboardingPreview, ONBOARDING_PREVIEW_BANNER } from '@/lib/onboarding-preview';
 import { getCapacityAssessment, upsertCapacityAssessment } from '@/services/capacity/capacity.service';
 import { hasAvailabilityInputs, recalculateAvailabilityAfterUpstreamEdit, recalculateAvailabilityKeepingConfirmation } from '@/services/capacity/capacity.availability';
@@ -391,7 +392,7 @@ export function CapacityAssessmentForm() {
         setAvailability(nextAvailability);
         if (hasAvailability) setUpstreamChanged(false);
         await saveDraftRecord(nextAvailability);
-        Alert.alert('Draft saved', 'Your assessment draft has been saved. You can resume later.');
+        showAlert('Draft saved', 'Your assessment draft has been saved. You can resume later.');
       } catch (e) {
         console.error('Capacity draft save error:', e);
         setError('We could not save your draft. Please try again.');
@@ -401,7 +402,7 @@ export function CapacityAssessmentForm() {
     };
 
     if (loadedStatus === 'completed') {
-      Alert.alert(
+      showAlert(
         'Save as draft?',
         'This will mark your assessment as incomplete. Elixer will not treat it as completed until you complete it again.',
         [

@@ -9,6 +9,11 @@ export type PersonalFoundationData = {
   completed_stage: number;
 };
 
+export type ProfileDetailsInput = Pick<
+  PersonalFoundationData,
+  'preferred_name' | 'age' | 'gender' | 'height_cm' | 'weight_kg'
+>;
+
 export type UserProfile = {
   user_id: string;
   preferred_name: string;
@@ -36,6 +41,47 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
   }
 
   return (data as UserProfile | null) ?? null;
+}
+
+export async function updateProfileDetails(
+  userId: string,
+  input: ProfileDetailsInput,
+): Promise<UserProfile> {
+  const { preferred_name, age, gender, height_cm, weight_kg } = input;
+
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .update({
+      preferred_name,
+      age,
+      gender,
+      height_cm,
+      weight_kg,
+    })
+    .eq('user_id', userId)
+    .select(USER_PROFILE_COLUMNS)
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  const profile = (data as UserProfile | null) ?? null;
+
+  if (
+    !profile ||
+    profile.preferred_name !== preferred_name ||
+    profile.age !== age ||
+    profile.gender !== gender ||
+    profile.height_cm !== height_cm ||
+    profile.weight_kg !== weight_kg
+  ) {
+    throw new Error(
+      'We could not confirm your profile changes were saved. Please try again.',
+    );
+  }
+
+  return profile;
 }
 
 export async function updateOnboardingStage(

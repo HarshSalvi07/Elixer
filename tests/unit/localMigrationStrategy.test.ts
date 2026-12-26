@@ -37,7 +37,9 @@ describe('Phase 4 local migration strategy (static, no SQL execution)', () => {
     expect(script).toMatch(
       /migration repair --local --status applied 013 014 015/,
     );
-    expect(statSync(SCRIPT_PATH).mode & 0o111).not.toBe(0);
+    if (process.platform !== 'win32') {
+      expect(statSync(SCRIPT_PATH).mode & 0o111).not.toBe(0);
+    }
   });
 
   it('hard-codes only the local Supabase connection and rejects remote or credential overrides', () => {

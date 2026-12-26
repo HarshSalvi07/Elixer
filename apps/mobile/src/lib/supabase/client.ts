@@ -11,9 +11,10 @@ if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error('Missing Supabase environment variables.');
 }
 
-const storage = {
+export const supabaseStorage = {
   getItem: async (key: string): Promise<string | null> => {
     if (Platform.OS === 'web') {
+      if (typeof localStorage === 'undefined') return null;
       return localStorage.getItem(key);
     }
 
@@ -22,7 +23,9 @@ const storage = {
 
   setItem: async (key: string, value: string): Promise<void> => {
     if (Platform.OS === 'web') {
-      localStorage.setItem(key, value);
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(key, value);
+      }
       return;
     }
 
@@ -31,7 +34,9 @@ const storage = {
 
   removeItem: async (key: string): Promise<void> => {
     if (Platform.OS === 'web') {
-      localStorage.removeItem(key);
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem(key);
+      }
       return;
     }
 
@@ -41,7 +46,7 @@ const storage = {
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    storage,
+    storage: supabaseStorage,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: Platform.OS === 'web',

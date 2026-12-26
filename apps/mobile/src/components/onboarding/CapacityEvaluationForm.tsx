@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   StyleSheet,
   Text,
@@ -16,6 +15,7 @@ import { QuestionCard } from '@/components/onboarding/capacity/QuestionCard';
 import { GradientButton } from '@/components/ui/GradientButton';
 import { DurationWheelPicker } from '@/components/ui/WheelPicker';
 import { DAY_SHORT_LABELS } from '@/components/onboarding/capacity/constants';
+import { showAlert } from '@/lib/alerts';
 import { isOnboardingPreview, ONBOARDING_PREVIEW_BANNER } from '@/lib/onboarding-preview';
 import { useAuth } from '@/providers/AuthProvider';
 import { DAYS_OF_WEEK, type CapacityAssessment } from '@/services/capacity/capacity.types';
@@ -216,6 +216,7 @@ export function CapacityEvaluationForm() {
 
   useEffect(() => {
     if (authLoading) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authLoading, userId]);
@@ -318,6 +319,7 @@ export function CapacityEvaluationForm() {
   });
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setAcknowledgedApprovalContextKey(null);
   }, [approvalContextKey]);
 
@@ -527,7 +529,7 @@ export function CapacityEvaluationForm() {
       deferredPoiNames.length > 0
         ? `Included: ${includedPoiNames.join(', ')}\nDeferred for now: ${deferredPoiNames.join(', ')}`
         : 'All selected growth areas are included.';
-    Alert.alert(
+    showAlert(
       'Confirm your weekly workload?',
       `${planText}\n\nThis saves your weekly commitments and an approval snapshot. It does not change your selected growth areas.`,
       [

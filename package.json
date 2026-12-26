@@ -12,7 +12,8 @@
     "packages/*"
   ],
   "scripts": {
-    "test": "vitest"
+    "test": "vitest",
+    "test:mobile": "npm run test --workspace @elixer/mobile"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

@@ -96,6 +96,7 @@ export function OnboardingWelcomeScreen() {
 
   useEffect(() => {
     mountedRef.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void loadWelcome();
     return () => {
       mountedRef.current = false;
