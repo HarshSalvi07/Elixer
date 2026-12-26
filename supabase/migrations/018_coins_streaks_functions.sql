@@ -1,4 +1,4 @@
--- 015_coins_streaks_functions.sql
+-- 018_coins_streaks_functions.sql
 -- Authoritative backend logic for Elixer Coins, Streak Protection and Streaks.
 --
 -- All critical mutations run inside SECURITY DEFINER PostgreSQL functions:
@@ -2610,6 +2610,6 @@ grant execute on function public.elixer_mark_notification_read(uuid) to authenti
 -- ---------------------------------------------------------------------------
 -- 16. Server-side scheduling
 -- ---------------------------------------------------------------------------
--- Scheduling is configured in migration 017. That migration requires a
+-- Scheduling is configured in migration 020. That migration requires a
 -- privileged operator to enable pg_cron first and fails loudly instead of
 -- silently continuing without a maintenance job.

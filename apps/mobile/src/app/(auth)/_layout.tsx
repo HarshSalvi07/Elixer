@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { Redirect, Stack, type Href } from 'expo-router';
 import {
   ActivityIndicator,
@@ -14,6 +15,17 @@ import { useTheme } from '@/theme/ThemeProvider';
 export default function AuthLayout() {
   const { colors, spacing } = useTheme();
   const { status, stage, error, refresh } = useOnboardingStatus();
+=======
+import { Redirect, Stack } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { useAuth } from '@/providers/AuthProvider';
+import { useTheme } from '@/theme/ThemeProvider';
+
+export default function AuthLayout() {
+  const { session, loading } = useAuth();
+  const { colors } = useTheme();
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
 
   if (status === 'loading') {
     return (
@@ -62,7 +74,14 @@ export default function AuthLayout() {
     return <Redirect href={getOnboardingRoute(stage) as Href} />;
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      style={{ flex: 1, backgroundColor: colors.background }}
+    >
+      <Stack screenOptions={{ headerShown: false }} />
+    </SafeAreaView>
+  );
 }
 
 const styles = StyleSheet.create({

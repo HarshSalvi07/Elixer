@@ -1,10 +1,10 @@
 -- coins_streaks.test.sql
--- Runnable verification for migrations 013-017 (Elixer POI alignment, Coins,
+-- Runnable verification for migrations 016-020 (Elixer POI alignment, Coins,
 -- Rewards, Protected Breaks, Expiry, Streaks, Historical Obligations and
 -- Maintenance Scheduling).
 --
--- Intended for an approved local or disposable database after migrations 013,
--- 014, 015, 016 and 017 have been applied (017 requires pg_cron enabled). Do not run against Elixer-Dev or any
+-- Intended for an approved local or disposable database after migrations 016,
+-- 017, 018, 019 and 020 have been applied (020 requires pg_cron enabled). Do not run against Elixer-Dev or any
 -- database without explicit approval. It creates isolated test users/data and
 -- ends with ROLLBACK, so it leaves no persistent rows if the full script
 -- completes.

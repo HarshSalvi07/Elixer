@@ -16,17 +16,28 @@ export type JourneyStage = {
 const JOURNEY_STAGES: ReadonlyArray<Pick<JourneyStage, 'key' | 'label'>> = [
   { key: 'foundation', label: 'Personal Foundation' },
   { key: 'poi-selection', label: 'POI Selection' },
+<<<<<<< HEAD
   { key: 'schedule', label: 'Weekly Schedule' },
   { key: 'capacity', label: 'Workload Calibration' },
   { key: 'finalize', label: 'Finalize Areas of Growth' },
+=======
+  { key: 'capacity-assessment', label: 'Capacity Assessment' },
+  { key: 'plan-review', label: 'Review & Confirm Plan' },
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
 ];
 
 /**
  * Builds the roadmap stages from persisted onboarding state only.
  *
+<<<<<<< HEAD
  * Only Personal Foundation and POI Selection can become complete, and only
  * through `completed_stage`. When the profile could not be loaded, every
  * stage is reported as unknown instead of being guessed.
+=======
+ * Completion is derived from `completed_stage`, which is advanced after each
+ * onboarding milestone. When the profile could not be loaded, every stage is
+ * reported as unknown instead of being guessed.
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
  */
 export function buildJourneyStages(
   profile: UserProfile | null,
@@ -40,10 +51,21 @@ export function buildJourneyStages(
 
   const statuses: JourneyStageStatus[] =
     stage === 'complete'
+<<<<<<< HEAD
       ? ['complete', 'complete', 'upcoming', 'upcoming', 'upcoming']
       : stage === 'poi-selection'
         ? ['complete', 'current', 'upcoming', 'upcoming', 'upcoming']
         : ['current', 'upcoming', 'upcoming', 'upcoming', 'upcoming'];
+=======
+      ? ['complete', 'complete', 'complete', 'complete']
+      : stage === 'capacity-review'
+        ? ['complete', 'complete', 'complete', 'current']
+        : stage === 'capacity-assessment'
+          ? ['complete', 'complete', 'current', 'upcoming']
+          : stage === 'poi-selection'
+            ? ['complete', 'current', 'upcoming', 'upcoming']
+            : ['current', 'upcoming', 'upcoming', 'upcoming'];
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
 
   return JOURNEY_STAGES.map((stageItem, index) => ({
     ...stageItem,

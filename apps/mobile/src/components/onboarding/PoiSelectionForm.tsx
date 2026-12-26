@@ -1,21 +1,29 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+<<<<<<< HEAD
 import { useRouter } from 'expo-router';
+=======
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
 
 import { PoiGoalInputs } from '@/components/onboarding/PoiGoalInputs';
 import { PoiOptionCard } from '@/components/onboarding/PoiOptionCard';
 import { PoiPrioritySelector } from '@/components/onboarding/PoiPrioritySelector';
 import { GradientButton } from '@/components/ui/GradientButton';
 import { useAuth } from '@/providers/AuthProvider';
+<<<<<<< HEAD
 import { ONBOARDING_STAGE } from '@/services/onboarding/onboarding.service';
+=======
+import { isOnboardingPreview, ONBOARDING_PREVIEW_BANNER } from '@/lib/onboarding-preview';
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
 import {
   addUserPOISelection,
   getActivePOICatalogue,
@@ -25,6 +33,7 @@ import {
 } from '@/services/poi/poi.service';
 import { updateOnboardingStage } from '@/services/profile/profile.service';
 import type { PoiCatalogueItem, UserPoiPriority } from '@/services/poi/poi.types';
+import { updateOnboardingStage } from '@/services/profile/profile.service';
 import { useTheme } from '@/theme/ThemeProvider';
 
 type PoiGoalState = {
@@ -40,7 +49,11 @@ function normalizeGoalText(value: string): string | null {
 
 export function PoiSelectionForm() {
   const { colors, spacing, radius, typography } = useTheme();
+  const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const router = useRouter();
+  const params = useLocalSearchParams<{ preview?: string }>();
+  const previewMode = isOnboardingPreview(params.preview);
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const userId = user?.id;
@@ -178,6 +191,11 @@ export function PoiSelectionForm() {
       return;
     }
 
+    if (previewMode) {
+      setError('Dev preview is read-only. Changes are not saved.');
+      return;
+    }
+
     setIsSaving(true);
     setError('');
 
@@ -192,6 +210,8 @@ export function PoiSelectionForm() {
       setSavedPoiIds(freshSavedIds);
 
       if (selectedPoiIds.length === 0 && freshSavedIds.length === 0) {
+        await updateOnboardingStage(userId, 2);
+        router.replace('/(onboarding)/capacity-assessment' as unknown as Parameters<typeof router.replace>[0]);
         return;
       }
 
@@ -238,9 +258,14 @@ export function PoiSelectionForm() {
       }
 
       setSavedPoiIds(nextSavedIds);
+<<<<<<< HEAD
       selectionsSaved = true;
 
       await updateOnboardingStage(userId, ONBOARDING_STAGE.POI_SELECTION);
+=======
+      await updateOnboardingStage(userId, 2);
+      router.replace('/(onboarding)/capacity-assessment' as unknown as Parameters<typeof router.replace>[0]);
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
     } catch (saveError) {
       console.error('POI selection save error:', saveError);
       setSavedPoiIds(nextSavedIds);
@@ -264,11 +289,33 @@ export function PoiSelectionForm() {
         enableOnAndroid
         extraScrollHeight={30}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[
-          styles.container,
-          { backgroundColor: colors.background, padding: spacing['2xl'] },
-        ]}
+        contentContainerStyle={{
+          ...styles.container,
+          backgroundColor: colors.background,
+          padding: spacing['2xl'],
+          paddingTop: spacing['3xl'],
+          paddingBottom:
+            spacing['5xl'] +
+            Math.max(insets.bottom, spacing['5xl']) +
+            spacing['3xl'],
+        }}
       >
+        {previewMode ? (
+          <View
+            style={{
+              backgroundColor: colors.surfaceSecondary,
+              borderColor: colors.warning,
+              borderWidth: 1,
+              borderRadius: radius.md,
+              padding: spacing.md,
+              marginBottom: spacing.lg,
+            }}
+          >
+            <Text style={{ color: colors.warning, fontWeight: '700' }}>
+              {ONBOARDING_PREVIEW_BANNER}
+            </Text>
+          </View>
+        ) : null}
         <Text
           style={[
             styles.title,

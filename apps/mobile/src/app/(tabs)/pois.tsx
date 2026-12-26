@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
   View,
 } from "react-native";
 
+import { showAlert } from "@/lib/alerts";
 import { useAuth } from "@/providers/AuthProvider";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -134,7 +134,7 @@ export default function PoisScreen() {
     } catch (error) {
       console.error("POI addition error:", error);
 
-      Alert.alert(
+      showAlert(
         "Unable to add POI",
         "Something went wrong. Please try again.",
       );
@@ -176,11 +176,11 @@ export default function PoisScreen() {
 
       setEditingPOIId(null);
 
-      Alert.alert("Success", "Your POI has been updated.");
+      showAlert("Success", "Your POI has been updated.");
     } catch (error) {
       console.error("POI update error:", error);
 
-      Alert.alert(
+      showAlert(
         "Update failed",
         "Unable to update your POI. Please try again.",
       );

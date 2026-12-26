@@ -1,12 +1,12 @@
 -- coins_streaks_concurrency.test.sql
 --
--- Real multi-session concurrency verification for migrations 013-017.
+-- Real multi-session concurrency verification for migrations 016-020.
 -- Two dblink backends are held open independently; one session keeps its
 -- transaction uncommitted while the second must wait on the per-user advisory
 -- serialization lock rather than completing early or duplicating state.
 --
 -- Requires the dblink extension and a disposable database with migrations
--- 013-017 applied. Pass a libpq connection string for a dedicated low-privilege
+-- 016-020 applied. Pass a libpq connection string for a dedicated low-privilege
 -- local login role that is a member of authenticated (NOSUPERUSER, NOCREATEDB,
 -- NOCREATEROLE, NOINHERIT, no direct table grants) with the psql variable
 -- dblink_connstr. Do not embed passwords in logs; local peer/trust auth can be
@@ -232,6 +232,19 @@ begin
 end;
 $cleanup_connections$;
 
+select set_config(
+  'request.jwt.claim.sub',
+  'e1111111-1111-4111-8111-111111111111',
+  false
+);
+select set_config(
+  'request.jwt.claims',
+  jsonb_build_object(
+    'sub', 'e1111111-1111-4111-8111-111111111111',
+    'role', 'authenticated'
+  )::text,
+  false
+);
 delete from auth.users
 where id in (
   'e1111111-1111-4111-8111-111111111111',
@@ -363,6 +376,12 @@ begin
   );
 
   -- B: tasks for competing completion and completion-vs-sync checks.
+  perform set_config('request.jwt.claim.sub', v_b::text, true);
+  perform set_config(
+    'request.jwt.claims',
+    jsonb_build_object('sub', v_b, 'role', 'authenticated')::text,
+    true
+  );
   insert into public.user_pois (
     user_id, poi_id, baseline, target, priority, status
   )
@@ -1142,6 +1161,19 @@ $weekly_limit_race$;
 select dblink_disconnect('c1');
 select dblink_disconnect('c2');
 
+select set_config(
+  'request.jwt.claim.sub',
+  'e1111111-1111-4111-8111-111111111111',
+  false
+);
+select set_config(
+  'request.jwt.claims',
+  jsonb_build_object(
+    'sub', 'e1111111-1111-4111-8111-111111111111',
+    'role', 'authenticated'
+  )::text,
+  false
+);
 delete from auth.users
 where id in (
   'e1111111-1111-4111-8111-111111111111',
