@@ -96,8 +96,9 @@ reads or mutations. It exposes:
 - `updateUserPOISelection` (partial update)
 - `removeUserPOISelection`
 
-Alternate POI service files are not part of the integrated `dev` tree; the
-canonical service above is the single application path.
+Alternate POI service files are retained for compatibility and have no
+application consumers; the canonical service above is the single application
+path.
 
 ## Coins and streaks domain
 
