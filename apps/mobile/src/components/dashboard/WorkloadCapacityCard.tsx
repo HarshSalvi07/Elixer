@@ -111,7 +111,11 @@ export function WorkloadCapacityCard({ style }: WorkloadCapacityCardProps) {
       <SectionHeading
         eyebrow="CAPACITY"
         title="Workload & Capacity"
+<<<<<<< HEAD
+        subtitle="Before calibration"
+=======
         subtitle="Capacity summary"
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
       />
 
       <View
@@ -130,7 +134,11 @@ export function WorkloadCapacityCard({ style }: WorkloadCapacityCardProps) {
         <CapacityGauge />
 
         <View style={[styles.statusCopy, { gap: spacing.xs }]}>
+<<<<<<< HEAD
+          <StatusPill label="Not calibrated" tone="warning" />
+=======
           <StatusPill label="Summary not shown" tone="neutral" />
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
 
           <Text
             style={[
@@ -138,8 +146,12 @@ export function WorkloadCapacityCard({ style }: WorkloadCapacityCardProps) {
               { color: dashboard.textSecondary },
             ]}
           >
+<<<<<<< HEAD
+            Your sustainable workload capacity has not been established yet.
+=======
             Your saved weekly availability and sustainable capacity are not
             displayed in this dashboard snapshot yet.
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
           </Text>
         </View>
       </View>
@@ -162,7 +174,11 @@ export function WorkloadCapacityCard({ style }: WorkloadCapacityCardProps) {
                   { color: dashboard.textSecondary },
                 ]}
               >
+<<<<<<< HEAD
+                Not set
+=======
                 Not shown
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
               </Text>
               <Text style={[DashboardTypography.note, { color: dashboard.textMuted }]}>
                 hrs / week
@@ -184,9 +200,14 @@ export function WorkloadCapacityCard({ style }: WorkloadCapacityCardProps) {
       >
         <Text style={[DashboardTypography.note, { color: dashboard.textMuted }]}>
           Areas of interest and priorities are preferences, not workload
+<<<<<<< HEAD
+          commitments. Capacity figures appear only after schedule assessment
+          and calibration.
+=======
           commitments. Capacity figures are captured during Capacity
           Assessment and Evaluation and are not shown in this dashboard
           snapshot.
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
         </Text>
       </View>
     </SectionCard>

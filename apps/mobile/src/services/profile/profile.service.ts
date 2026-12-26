@@ -9,6 +9,10 @@ export type PersonalFoundationData = {
   completed_stage: number;
 };
 
+<<<<<<< HEAD
+export type UserProfile = PersonalFoundationData & {
+  user_id: string;
+=======
 export type ProfileDetailsInput = Pick<
   PersonalFoundationData,
   'preferred_name' | 'age' | 'gender' | 'height_cm' | 'weight_kg'
@@ -22,14 +26,59 @@ export type UserProfile = {
   height_cm: number | null;
   weight_kg: number;
   completed_stage: number;
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
   created_at: string;
   updated_at: string;
 };
 
+<<<<<<< HEAD
+export async function getUserProfile(
+  userId: string,
+): Promise<UserProfile | null> {
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .select('*')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  return (data as UserProfile | null) ?? null;
+}
+
+export async function updateOnboardingStage(
+  userId: string,
+  completedStage: number,
+): Promise<UserProfile> {
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .update({
+      completed_stage: completedStage,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('user_id', userId)
+    .select('*')
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  return data as UserProfile;
+}
+
+export async function savePersonalFoundation(
+  userId: string,
+  profileData: PersonalFoundationData,
+) {
+=======
 const USER_PROFILE_COLUMNS =
   'user_id, preferred_name, age, gender, height_cm, weight_kg, completed_stage, created_at, updated_at';
 
 export async function getUserProfile(userId: string): Promise<UserProfile | null> {
+>>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
   const { data, error } = await supabase
     .from('user_profiles')
     .select(USER_PROFILE_COLUMNS)
