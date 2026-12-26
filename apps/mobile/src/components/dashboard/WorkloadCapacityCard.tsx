@@ -111,7 +111,7 @@ export function WorkloadCapacityCard({ style }: WorkloadCapacityCardProps) {
       <SectionHeading
         eyebrow="CAPACITY"
         title="Workload & Capacity"
-        subtitle="Before calibration"
+        subtitle="Capacity summary"
       />
 
       <View
@@ -130,7 +130,7 @@ export function WorkloadCapacityCard({ style }: WorkloadCapacityCardProps) {
         <CapacityGauge />
 
         <View style={[styles.statusCopy, { gap: spacing.xs }]}>
-          <StatusPill label="Not calibrated" tone="warning" />
+          <StatusPill label="Summary not shown" tone="neutral" />
 
           <Text
             style={[
@@ -138,7 +138,8 @@ export function WorkloadCapacityCard({ style }: WorkloadCapacityCardProps) {
               { color: dashboard.textSecondary },
             ]}
           >
-            Your sustainable workload capacity has not been established yet.
+            Your saved weekly availability and sustainable capacity are not
+            displayed in this dashboard snapshot yet.
           </Text>
         </View>
       </View>
@@ -161,7 +162,7 @@ export function WorkloadCapacityCard({ style }: WorkloadCapacityCardProps) {
                   { color: dashboard.textSecondary },
                 ]}
               >
-                Not set
+                Not shown
               </Text>
               <Text style={[DashboardTypography.note, { color: dashboard.textMuted }]}>
                 hrs / week
@@ -183,8 +184,9 @@ export function WorkloadCapacityCard({ style }: WorkloadCapacityCardProps) {
       >
         <Text style={[DashboardTypography.note, { color: dashboard.textMuted }]}>
           Areas of interest and priorities are preferences, not workload
-          commitments. Capacity figures appear only after schedule assessment
-          and calibration.
+          commitments. Capacity figures are captured during Capacity
+          Assessment and Evaluation and are not shown in this dashboard
+          snapshot.
         </Text>
       </View>
     </SectionCard>

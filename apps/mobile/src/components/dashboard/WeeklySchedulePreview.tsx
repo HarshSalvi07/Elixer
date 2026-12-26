@@ -137,8 +137,8 @@ export function WeeklySchedulePreview({ style }: WeeklySchedulePreviewProps) {
 
         <View style={styles.openText}>
           <DashboardEmptyState
-            title="Your weekly schedule isn't available yet"
-            description="Weekly schedule assessment is part of an upcoming onboarding phase. Once it is set up, your commitments and available time will appear here."
+            title="Weekly schedule summary isn't shown here yet"
+            description="Your availability and commitments are captured during Capacity Assessment. This dashboard does not display the saved schedule summary yet."
           />
         </View>
       </View>

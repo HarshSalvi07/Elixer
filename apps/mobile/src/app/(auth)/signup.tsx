@@ -5,12 +5,12 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  Alert,
   View,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { useRouter } from "expo-router";
 
+import { showAlert } from "@/lib/alerts";
 import { signUpWithEmail } from "@/services/auth/auth.service";
 import { useTheme } from "@/theme/ThemeProvider";
 
@@ -60,7 +60,7 @@ export default function SignupScreen() {
         return;
       }
 
-      Alert.alert(
+      showAlert(
         "Account created",
         "Please verify your email using the link we sent you. Once verified, return to Elixer and sign in.",
         [

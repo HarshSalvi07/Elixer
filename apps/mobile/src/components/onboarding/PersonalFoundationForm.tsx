@@ -1,8 +1,7 @@
 import { GradientButton } from "@/components/ui/GradientButton";
 import { useState } from "react";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import {
-  Alert,
   Pressable,
   StyleSheet,
   Text,
@@ -11,7 +10,10 @@ import {
 } from "react-native";
 
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/providers/AuthProvider";
+import { showAlert } from "@/lib/alerts";
+import { isOnboardingPreview, ONBOARDING_PREVIEW_BANNER } from "@/lib/onboarding-preview";
 import { signOut } from "@/services/auth/auth.service";
 import { savePersonalFoundation } from "@/services/profile/profile.service";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -22,8 +24,11 @@ type WeightUnit = "kg" | "lb";
 type HeightUnit = "cm" | "ft";
 
 export function PersonalFoundationForm() {
-  const { colors, spacing, typography } = useTheme();
+  const { colors, spacing, radius, typography } = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
+  const params = useLocalSearchParams<{ preview?: string }>();
+  const previewMode = isOnboardingPreview(params.preview);
   const { user } = useAuth();
 
   const [name, setName] = useState("");
@@ -166,6 +171,11 @@ export function PersonalFoundationForm() {
       return;
     }
 
+    if (previewMode) {
+      setError("Dev preview is read-only. Changes are not saved.");
+      return;
+    }
+
     const profileData = {
       preferred_name: trimmedName,
       age: parsedAge,
@@ -197,7 +207,7 @@ export function PersonalFoundationForm() {
     const { error } = await signOut();
 
     if (error) {
-      Alert.alert("Sign out failed", error.message);
+      showAlert("Sign out failed", error.message);
       return;
     }
 
@@ -237,11 +247,32 @@ export function PersonalFoundationForm() {
         enableOnAndroid
         extraScrollHeight={30}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[
-          styles.container,
-          { backgroundColor: colors.background },
-        ]}
+        contentContainerStyle={{
+          ...styles.container,
+          backgroundColor: colors.background,
+          paddingTop: spacing['3xl'],
+          paddingBottom:
+            spacing['5xl'] +
+            Math.max(insets.bottom, spacing['5xl']) +
+            spacing['3xl'],
+        }}
       >
+        {previewMode ? (
+          <View
+            style={{
+              backgroundColor: colors.surfaceSecondary,
+              borderColor: colors.warning,
+              borderWidth: 1,
+              borderRadius: radius.md,
+              padding: spacing.md,
+              marginBottom: spacing.lg,
+            }}
+          >
+            <Text style={{ color: colors.warning, fontWeight: "700" }}>
+              {ONBOARDING_PREVIEW_BANNER}
+            </Text>
+          </View>
+        ) : null}
         <Text
           style={[
             styles.title,
@@ -251,11 +282,12 @@ export function PersonalFoundationForm() {
             },
           ]}
         >
-          {"Let's get to know you"}
+          Let&apos;s get to know you
         </Text>
 
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          {"We'll use these details to establish your personal foundation. You can update them later."}
+          We&apos;ll use these details to establish your personal foundation. You can
+          update them later.
         </Text>
 
         {/* Preferred name */}
@@ -364,7 +396,7 @@ export function PersonalFoundationForm() {
 
         <Text style={[styles.helperText, { color: colors.textMuted }]}>
           Your weight is required for establishing certain physical baselines.
-          {"It isn't a judgment of your progress or worth."}
+          It isn&apos;t a judgment of your progress or worth.
         </Text>
 
         {/* Validation error */}

@@ -22,3 +22,9 @@ Compare yourself with the person you are and the one you want to be.
 - Independent POI Domains
 - AI/ML Development
 - Database Infrastructure
+
+## Development and CI
+
+- Contributor workflow and local checks: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- Implemented CI jobs, branch protection, and staging gaps: [`docs/CI_CD_WORKFLOW.md`](docs/CI_CD_WORKFLOW.md)
+- Credential, database, and release incident response: [`docs/INCIDENT_RESPONSE.md`](docs/INCIDENT_RESPONSE.md)

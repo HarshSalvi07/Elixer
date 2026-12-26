@@ -3,17 +3,16 @@ import type { UserProfile } from '@/services/profile/profile.service';
 export const ONBOARDING_STAGE = {
   PERSONAL_FOUNDATION: 1,
   POI_SELECTION: 2,
+  CAPACITY_ASSESSMENT: 3,
+  COMPLETE: 4,
 } as const;
 
 export type OnboardingStage =
   | 'personal-foundation'
   | 'poi-selection'
+  | 'capacity-assessment'
+  | 'capacity-review'
   | 'complete';
-
-export type OnboardingRoute =
-  | '/(onboarding)/personal-foundation'
-  | '/(onboarding)/poi-selection'
-  | '/(tabs)';
 
 export function getOnboardingStage(
   profile: UserProfile | null,
@@ -22,8 +21,16 @@ export function getOnboardingStage(
     return 'personal-foundation';
   }
 
-  if (profile.completed_stage >= ONBOARDING_STAGE.POI_SELECTION) {
+  if (profile.completed_stage >= ONBOARDING_STAGE.COMPLETE) {
     return 'complete';
+  }
+
+  if (profile.completed_stage >= ONBOARDING_STAGE.CAPACITY_ASSESSMENT) {
+    return 'capacity-review';
+  }
+
+  if (profile.completed_stage >= ONBOARDING_STAGE.POI_SELECTION) {
+    return 'capacity-assessment';
   }
 
   if (profile.completed_stage >= ONBOARDING_STAGE.PERSONAL_FOUNDATION) {
@@ -31,16 +38,4 @@ export function getOnboardingStage(
   }
 
   return 'personal-foundation';
-}
-
-export function getOnboardingRoute(stage: OnboardingStage): OnboardingRoute {
-  switch (stage) {
-    case 'complete':
-      return '/(tabs)';
-    case 'poi-selection':
-      return '/(onboarding)/poi-selection';
-    case 'personal-foundation':
-    default:
-      return '/(onboarding)/personal-foundation';
-  }
 }

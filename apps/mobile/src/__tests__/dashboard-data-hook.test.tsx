@@ -42,7 +42,7 @@ const profile: UserProfile = {
   gender: null,
   height_cm: null,
   weight_kg: 70,
-  completed_stage: 2,
+  completed_stage: 4,
   created_at: '2026-12-13T00:00:00.000Z',
   updated_at: '2026-12-13T00:00:00.000Z',
 };
