@@ -81,11 +81,7 @@ const profile: UserProfile = {
   gender: null,
   height_cm: null,
   weight_kg: 70,
-<<<<<<< HEAD
-  completed_stage: 2,
-=======
   completed_stage: 4,
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
   created_at: '2026-12-13T00:00:00.000Z',
   updated_at: '2026-12-13T00:00:00.000Z',
 };
@@ -240,11 +236,7 @@ describe('Home dashboard screen', () => {
     expect(mockPush).toHaveBeenCalledWith('/(tabs)/pois');
   });
 
-<<<<<<< HEAD
-  it('sends incomplete users from the empty state to POI onboarding', async () => {
-=======
   it('sends incomplete users from the empty state to onboarding resume', async () => {
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
     mockUseDashboardData.mockReturnValue(
       buildDashboardState({
         profile: { ...profile, completed_stage: 1 },
@@ -256,11 +248,7 @@ describe('Home dashboard screen', () => {
 
     await fireEvent.press(screen.getByLabelText('Explore areas of growth'));
 
-<<<<<<< HEAD
-    expect(mockPush).toHaveBeenCalledWith('/(onboarding)/poi-selection');
-=======
     expect(mockPush).toHaveBeenCalledWith('/');
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
   });
 
   it('renders saved interest values, priority and status', async () => {
@@ -383,20 +371,11 @@ describe('Home dashboard screen', () => {
 
     expect(screen.getByText('Personal Foundation')).toBeTruthy();
     expect(screen.getByText('POI Selection')).toBeTruthy();
-<<<<<<< HEAD
-    expect(screen.getByText('Weekly Schedule')).toBeTruthy();
-    expect(screen.getByText('Workload Calibration')).toBeTruthy();
-    expect(screen.getByText('Finalize Areas of Growth')).toBeTruthy();
-    expect(screen.getAllByText('Complete')).toHaveLength(2);
-    expect(screen.getAllByText('Later')).toHaveLength(3);
-    expect(screen.getAllByText('2 / 5 milestones')).toHaveLength(2);
-=======
     expect(screen.getByText('Capacity Assessment')).toBeTruthy();
     expect(screen.getByText('Review & Confirm Plan')).toBeTruthy();
     expect(screen.getAllByText('Complete')).toHaveLength(4);
     expect(screen.queryByText('Later')).toBeNull();
     expect(screen.getAllByText('4 / 4 milestones')).toHaveLength(2);
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
   });
 
   it('shows POI selection as current when onboarding is not finished', async () => {
@@ -412,19 +391,11 @@ describe('Home dashboard screen', () => {
     expect(screen.getByText('Your setup is in progress.')).toBeTruthy();
     expect(screen.getAllByText('Complete')).toHaveLength(1);
     expect(screen.getAllByText('Up next')).toHaveLength(1);
-<<<<<<< HEAD
-    expect(screen.getAllByText('Later')).toHaveLength(3);
-
-    await fireEvent.press(screen.getByLabelText('Continue onboarding'));
-
-    expect(mockPush).toHaveBeenCalledWith('/(onboarding)/poi-selection');
-=======
     expect(screen.getAllByText('Later')).toHaveLength(2);
 
     await fireEvent.press(screen.getByLabelText('Continue onboarding'));
 
     expect(mockPush).toHaveBeenCalledWith('/');
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
   });
 
   it('shows unknown roadmap stages when the profile fails to load', async () => {
@@ -437,11 +408,7 @@ describe('Home dashboard screen', () => {
 
     await render(<HomeScreen />);
 
-<<<<<<< HEAD
-    expect(screen.getAllByText('Unknown')).toHaveLength(5);
-=======
     expect(screen.getAllByText('Unknown')).toHaveLength(4);
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
     expect(screen.queryByText('Complete')).toBeNull();
   });
 
@@ -453,15 +420,9 @@ describe('Home dashboard screen', () => {
     await render(<HomeScreen />);
 
     expect(
-<<<<<<< HEAD
-      screen.getByText("Your weekly schedule isn't available yet"),
-    ).toBeTruthy();
-    expect(screen.getByText('Not calibrated')).toBeTruthy();
-=======
       screen.getByText("Weekly schedule summary isn't shown here yet"),
     ).toBeTruthy();
     expect(screen.getByText('Summary not shown')).toBeTruthy();
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
     expect(screen.getByText('No insights yet')).toBeTruthy();
     expect(screen.queryByText(/%/)).toBeNull();
   });

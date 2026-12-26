@@ -14,7 +14,7 @@ import { useTheme } from "@/theme/ThemeProvider";
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { colors, radius, typography } = useTheme();
+  const { colors, spacing, radius, typography } = useTheme();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -39,10 +39,7 @@ export default function LoginScreen() {
         setError(error.message);
         return;
       }
-<<<<<<< HEAD
-=======
       router.replace("/");
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -186,11 +183,7 @@ export default function LoginScreen() {
             style={styles.linkButton}
           >
             <Text style={[styles.linkText, { color: colors.primary }]}>
-<<<<<<< HEAD
-              {"Don't have an account? Sign up"}
-=======
               Don&apos;t have an account? Sign up
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
             </Text>
           </Pressable>
         </View>

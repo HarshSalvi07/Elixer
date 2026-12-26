@@ -1,4 +1,3 @@
-
 import { GradientButton } from "@/components/ui/GradientButton";
 import { useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -14,20 +13,12 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/providers/AuthProvider";
 import { showAlert } from "@/lib/alerts";
-import {
-  isOnboardingPreview,
-  ONBOARDING_PREVIEW_BANNER,
-} from "@/lib/onboarding-preview";
+import { isOnboardingPreview, ONBOARDING_PREVIEW_BANNER } from "@/lib/onboarding-preview";
 import { signOut } from "@/services/auth/auth.service";
 import { savePersonalFoundation } from "@/services/profile/profile.service";
 import { useTheme } from "@/theme/ThemeProvider";
 
-type Gender =
-  | "Male"
-  | "Female"
-  | "Non-binary"
-  | "Other"
-  | "Prefer not to say";
+type Gender = "Male" | "Female" | "Non-binary" | "Other" | "Prefer not to say";
 
 type WeightUnit = "kg" | "lb";
 type HeightUnit = "cm" | "ft";
@@ -35,7 +26,6 @@ type HeightUnit = "cm" | "ft";
 export function PersonalFoundationForm() {
   const { colors, spacing, radius, typography } = useTheme();
   const insets = useSafeAreaInsets();
-
   const router = useRouter();
   const params = useLocalSearchParams<{ preview?: string }>();
   const previewMode = isOnboardingPreview(params.preview);
@@ -68,14 +58,10 @@ export function PersonalFoundationForm() {
 
     if (height && heightUnit === "cm" && unit === "ft") {
       const totalInches = Number(height) / 2.54;
-
       setHeight(String(Math.floor(totalInches / 12)));
-      setHeightInches(
-        String(Math.round((totalInches % 12) * 10) / 10),
-      );
+      setHeightInches(String(Math.round((totalInches % 12) * 10) / 10));
     } else if (height && heightUnit === "ft" && unit === "cm") {
-      const totalInches =
-        Number(height) * 12 + Number(heightInches || 0);
+      const totalInches = Number(height) * 12 + Number(heightInches || 0);
 
       setHeight(String(Math.round(totalInches * 2.54)));
       setHeightInches("");
@@ -137,9 +123,7 @@ export function PersonalFoundationForm() {
     }
 
     const weightKg =
-      weightUnit === "kg"
-        ? parsedWeight
-        : parsedWeight / 2.20462;
+      weightUnit === "kg" ? parsedWeight : parsedWeight / 2.20462;
 
     if (weightKg < 20 || weightKg > 500) {
       setError("Please enter a weight within a valid range.");
@@ -205,11 +189,8 @@ export function PersonalFoundationForm() {
 
     try {
       await savePersonalFoundation(user.id, profileData);
-
       router.replace(
-        "/(onboarding)/poi-selection" as unknown as Parameters<
-          typeof router.replace
-        >[0],
+        "/(onboarding)/poi-selection" as unknown as Parameters<typeof router.replace>[0],
       );
     } catch (saveError) {
       console.error("Profile save error:", saveError);
@@ -244,16 +225,14 @@ export function PersonalFoundationForm() {
       style={[
         styles.unitButton,
         {
-          backgroundColor:
-            selected === label ? colors.primary : colors.surface,
+          backgroundColor: selected === label ? colors.primary : colors.surface,
           borderColor: colors.border,
         },
       ]}
     >
       <Text
         style={{
-          color:
-            selected === label ? colors.textOnPrimary : colors.text,
+          color: selected === label ? colors.textOnPrimary : colors.text,
           fontWeight: "600",
         }}
       >
@@ -271,11 +250,11 @@ export function PersonalFoundationForm() {
         contentContainerStyle={{
           ...styles.container,
           backgroundColor: colors.background,
-          paddingTop: spacing["3xl"],
+          paddingTop: spacing['3xl'],
           paddingBottom:
-            spacing["5xl"] +
-            Math.max(insets.bottom, spacing["5xl"]) +
-            spacing["3xl"],
+            spacing['5xl'] +
+            Math.max(insets.bottom, spacing['5xl']) +
+            spacing['3xl'],
         }}
       >
         {previewMode ? (
@@ -294,7 +273,6 @@ export function PersonalFoundationForm() {
             </Text>
           </View>
         ) : null}
-
         <Text
           style={[
             styles.title,
@@ -304,11 +282,12 @@ export function PersonalFoundationForm() {
             },
           ]}
         >
-          {"Let's get to know you"}
+          Let&apos;s get to know you
         </Text>
 
         <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          {"We'll use these details to establish your personal foundation. You can update them later."}
+          We&apos;ll use these details to establish your personal foundation. You can
+          update them later.
         </Text>
 
         {/* Preferred name */}
@@ -325,9 +304,7 @@ export function PersonalFoundationForm() {
         />
 
         {/* Age */}
-        <Text style={[styles.label, { color: colors.text }]}>
-          Age *
-        </Text>
+        <Text style={[styles.label, { color: colors.text }]}>Age *</Text>
 
         <TextInput
           value={age}
@@ -339,17 +316,13 @@ export function PersonalFoundationForm() {
         />
 
         {/* Gender */}
-        <Text style={[styles.label, { color: colors.text }]}>
-          Gender
-        </Text>
+        <Text style={[styles.label, { color: colors.text }]}>Gender</Text>
 
         <View style={styles.optionsContainer}>
           {genderOptions.map((option) => (
             <Pressable
               key={option}
-              onPress={() =>
-                setGender(gender === option ? null : option)
-              }
+              onPress={() => setGender(gender === option ? null : option)}
               style={[
                 styles.genderButton,
                 {
@@ -361,10 +334,7 @@ export function PersonalFoundationForm() {
             >
               <Text
                 style={{
-                  color:
-                    gender === option
-                      ? colors.textOnPrimary
-                      : colors.text,
+                  color: gender === option ? colors.textOnPrimary : colors.text,
                 }}
               >
                 {option}
@@ -374,18 +344,14 @@ export function PersonalFoundationForm() {
         </View>
 
         {/* Height */}
-        <Text style={[styles.label, { color: colors.text }]}>
-          Height
-        </Text>
+        <Text style={[styles.label, { color: colors.text }]}>Height</Text>
 
         <View style={styles.row}>
           <View style={{ flex: 1 }}>
             <TextInput
               value={height}
               onChangeText={setHeight}
-              placeholder={
-                heightUnit === "cm" ? "Height in cm" : "Feet"
-              }
+              placeholder={heightUnit === "cm" ? "Height in cm" : "Feet"}
               placeholderTextColor={colors.textMuted}
               keyboardType="numeric"
               style={[styles.input, inputStyle]}
@@ -412,9 +378,7 @@ export function PersonalFoundationForm() {
         </View>
 
         {/* Weight */}
-        <Text style={[styles.label, { color: colors.text }]}>
-          Weight *
-        </Text>
+        <Text style={[styles.label, { color: colors.text }]}>Weight *</Text>
 
         <TextInput
           value={weight}
@@ -431,15 +395,13 @@ export function PersonalFoundationForm() {
         </View>
 
         <Text style={[styles.helperText, { color: colors.textMuted }]}>
-          Your weight is required for establishing certain physical
-          baselines. It isn't a judgment of your progress or worth.
+          Your weight is required for establishing certain physical baselines.
+          It isn&apos;t a judgment of your progress or worth.
         </Text>
 
         {/* Validation error */}
         {error !== "" && (
-          <Text style={[styles.error, { color: colors.error }]}>
-            {error}
-          </Text>
+          <Text style={[styles.error, { color: colors.error }]}>{error}</Text>
         )}
 
         {/* Continue */}

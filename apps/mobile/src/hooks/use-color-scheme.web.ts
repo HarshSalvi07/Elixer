@@ -1,21 +1,10 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { useColorScheme as useRNColorScheme } from 'react-native';
-
-const subscribe = () => () => undefined;
-const getClientSnapshot = () => true;
-const getServerSnapshot = () => false;
 
 /**
  * To support static rendering, this value needs to be re-calculated on the client side for web
  */
 export function useColorScheme() {
-<<<<<<< HEAD
-  const hasHydrated = useSyncExternalStore(
-    subscribe,
-    getClientSnapshot,
-    getServerSnapshot,
-  );
-=======
   const [hasHydrated, setHasHydrated] = useState(false);
 
   useEffect(() => {
@@ -23,8 +12,11 @@ export function useColorScheme() {
     setHasHydrated(true);
   }, []);
 
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
   const colorScheme = useRNColorScheme();
 
-  return hasHydrated ? colorScheme : 'light';
+  if (hasHydrated) {
+    return colorScheme;
+  }
+
+  return 'light';
 }

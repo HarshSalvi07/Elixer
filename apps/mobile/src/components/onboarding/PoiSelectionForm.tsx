@@ -7,23 +7,15 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-<<<<<<< HEAD
-import { useRouter } from 'expo-router';
-=======
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
 
 import { PoiGoalInputs } from '@/components/onboarding/PoiGoalInputs';
 import { PoiOptionCard } from '@/components/onboarding/PoiOptionCard';
 import { PoiPrioritySelector } from '@/components/onboarding/PoiPrioritySelector';
 import { GradientButton } from '@/components/ui/GradientButton';
 import { useAuth } from '@/providers/AuthProvider';
-<<<<<<< HEAD
-import { ONBOARDING_STAGE } from '@/services/onboarding/onboarding.service';
-=======
 import { isOnboardingPreview, ONBOARDING_PREVIEW_BANNER } from '@/lib/onboarding-preview';
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
 import {
   addUserPOISelection,
   getActivePOICatalogue,
@@ -31,7 +23,6 @@ import {
   removeUserPOISelection,
   updateUserPOISelection,
 } from '@/services/poi/poi.service';
-import { updateOnboardingStage } from '@/services/profile/profile.service';
 import type { PoiCatalogueItem, UserPoiPriority } from '@/services/poi/poi.types';
 import { updateOnboardingStage } from '@/services/profile/profile.service';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -55,7 +46,6 @@ export function PoiSelectionForm() {
   const params = useLocalSearchParams<{ preview?: string }>();
   const previewMode = isOnboardingPreview(params.preview);
   const { user, loading: authLoading } = useAuth();
-  const router = useRouter();
   const userId = user?.id;
 
   const [catalogue, setCatalogue] = useState<PoiCatalogueItem[]>([]);
@@ -200,7 +190,6 @@ export function PoiSelectionForm() {
     setError('');
 
     let nextSavedIds = [...savedPoiIds];
-    let selectionsSaved = false;
 
     try {
       const freshSelections = await getUserPOISelections(userId);
@@ -258,29 +247,15 @@ export function PoiSelectionForm() {
       }
 
       setSavedPoiIds(nextSavedIds);
-<<<<<<< HEAD
-      selectionsSaved = true;
-
-      await updateOnboardingStage(userId, ONBOARDING_STAGE.POI_SELECTION);
-=======
       await updateOnboardingStage(userId, 2);
       router.replace('/(onboarding)/capacity-assessment' as unknown as Parameters<typeof router.replace>[0]);
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
     } catch (saveError) {
       console.error('POI selection save error:', saveError);
       setSavedPoiIds(nextSavedIds);
-      setError(
-        selectionsSaved
-          ? 'Your selections were saved, but we could not finish onboarding. Please try again.'
-          : 'We could not save your selections. Please try again.',
-      );
-      return;
+      setError('We could not save your selections. Please try again.');
     } finally {
       setIsSaving(false);
     }
-
-    Alert.alert('Selections saved', 'Your growth areas have been saved.');
-    router.replace('/(tabs)');
   };
 
   return (

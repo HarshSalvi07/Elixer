@@ -16,6 +16,7 @@
     "test:mobile": "npm run test --workspace @elixer/mobile"
   },
   "devDependencies": {
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

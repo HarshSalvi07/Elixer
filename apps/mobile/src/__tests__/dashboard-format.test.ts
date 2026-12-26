@@ -31,12 +31,7 @@ function statuses(completedStage: number) {
 
 describe('buildJourneyStages', () => {
   it('reports every stage as unknown when progress cannot be loaded', () => {
-<<<<<<< HEAD
-    expect(buildJourneyStages(profile(2), false).map((s) => s.status)).toEqual([
-      'unknown',
-=======
     expect(buildJourneyStages(profile(4), false).map((s) => s.status)).toEqual([
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
       'unknown',
       'unknown',
       'unknown',
@@ -50,8 +45,6 @@ describe('buildJourneyStages', () => {
       'current',
       'upcoming',
       'upcoming',
-<<<<<<< HEAD
-=======
     ]);
   });
 
@@ -60,20 +53,10 @@ describe('buildJourneyStages', () => {
       'complete',
       'complete',
       'current',
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
       'upcoming',
     ]);
   });
 
-<<<<<<< HEAD
-  it('marks both onboarding stages complete at stage 2', () => {
-    expect(statuses(2)).toEqual([
-      'complete',
-      'complete',
-      'upcoming',
-      'upcoming',
-      'upcoming',
-=======
   it('marks capacity assessment complete and plan review current at stage 3', () => {
     expect(statuses(3)).toEqual([
       'complete',
@@ -89,7 +72,6 @@ describe('buildJourneyStages', () => {
       'complete',
       'complete',
       'complete',
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
     ]);
   });
 
@@ -99,15 +81,6 @@ describe('buildJourneyStages', () => {
       'upcoming',
       'upcoming',
       'upcoming',
-<<<<<<< HEAD
-      'upcoming',
-    ]);
-  });
-
-  it('never marks a future stage complete regardless of profile stage', () => {
-    for (const stage of [0, 1, 2, 5]) {
-      const future = buildJourneyStages(profile(stage), true).slice(2);
-=======
     ]);
   });
 
@@ -116,7 +89,6 @@ describe('buildJourneyStages', () => {
       const stages = buildJourneyStages(profile(stage), true);
       const currentIndex = stages.findIndex((item) => item.status === 'current');
       const future = currentIndex === -1 ? [] : stages.slice(currentIndex + 1);
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
       expect(future.every((item) => item.status !== 'complete')).toBe(true);
     }
   });

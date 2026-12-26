@@ -10,14 +10,7 @@ import { DashboardLoadingState } from '@/components/dashboard/DashboardStates';
 import type { OverviewStatus } from '@/components/dashboard/PersonalOverviewCard';
 import { useDashboardData } from '@/hooks/use-dashboard-data';
 import { useAuth } from '@/providers/AuthProvider';
-<<<<<<< HEAD
-import {
-  getOnboardingRoute,
-  getOnboardingStage,
-} from '@/services/onboarding/onboarding.service';
-=======
 import { getOnboardingStage } from '@/services/onboarding/onboarding.service';
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
 
 export default function HomeScreen() {
   const { user } = useAuth();
@@ -57,32 +50,18 @@ export default function HomeScreen() {
       onAction = () => router.push('/(tabs)/pois' as Href);
     } else {
       actionLabel = 'Continue onboarding';
-<<<<<<< HEAD
-      onAction = () => router.push(getOnboardingRoute(currentStage) as Href);
-=======
       onAction = () => router.push('/' as Href);
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
     }
   }
 
   const stages = buildJourneyStages(profile, dataReady);
   const selectionsKnown = poiLoaded && !poiError;
   const exploreTarget: Href =
-<<<<<<< HEAD
-    currentStage === 'personal-foundation' || currentStage === 'poi-selection'
-      ? (getOnboardingRoute(currentStage) as Href)
-      : '/(tabs)/pois';
-
-  const roadmapNote = dataReady
-    ? currentStage === 'complete'
-      ? 'Weekly schedule, workload calibration, and final goals unlock as those features become available.'
-=======
     currentStage && currentStage !== 'complete' ? '/' : '/(tabs)/pois';
 
   const roadmapNote = dataReady
     ? currentStage === 'complete'
       ? 'Your onboarding is complete. Your weekly availability, capacity, and plan details were captured during Capacity Assessment and Evaluation.'
->>>>>>> a045035ccf25de994f00d76bb4cee53460d0ab14
       : 'Finish onboarding to reveal the rest of your journey.'
     : 'We could not load your progress, so stages are shown as unknown. Pull to refresh to try again.';
 
