@@ -1,13 +1,10 @@
 import { supabase } from '@/lib/supabase/client';
+import type { PoiCatalogueItem } from '@/services/poi/poi.types';
 
-export type POICatalogueItem = {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  is_active: boolean;
-  created_at: string;
-};
+export type POICatalogueItem = PoiCatalogueItem;
+
+const POI_CATALOGUE_COLUMNS =
+  'id, name, description, category, is_active, created_at, updated_at';
 
 /**
  * Fetches all active POIs from the official catalogue.
@@ -15,7 +12,7 @@ export type POICatalogueItem = {
 export async function getActivePOIs(): Promise<POICatalogueItem[]> {
   const { data, error } = await supabase
     .from('poi_catalogue')
-    .select('id, name, description, category, is_active, created_at')
+    .select(POI_CATALOGUE_COLUMNS)
     .eq('is_active', true)
     .order('category', { ascending: true })
     .order('name', { ascending: true });
@@ -24,5 +21,5 @@ export async function getActivePOIs(): Promise<POICatalogueItem[]> {
     throw error;
   }
 
-  return data ?? [];
+  return (data ?? []) as POICatalogueItem[];
 }
