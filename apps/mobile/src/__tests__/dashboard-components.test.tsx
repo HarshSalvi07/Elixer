@@ -1,7 +1,7 @@
 /// <reference types="jest" />
 
 import type { ReactElement } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, processColor } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { DashboardButton } from '@/components/dashboard/DashboardButton';
@@ -85,6 +85,50 @@ describe('DashboardButton', () => {
     await fireEvent.press(button);
 
     expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('mutes a disabled primary surface and restores the gradient when enabled', async () => {
+    const onPress = jest.fn();
+    const { rerender } = await renderWithTheme(
+      <DashboardButton title="Primary action" onPress={onPress} disabled />,
+    );
+
+    const disabledLabel = StyleSheet.flatten(
+      screen.getByText('Primary action').props.style,
+    );
+    const disabledSurface = StyleSheet.flatten(
+      screen.getByTestId('dashboard-button-surface').props.style,
+    );
+
+    expect(disabledLabel.color).toBe(DashboardColors.textMuted);
+    expect(disabledSurface.backgroundColor).toBe(
+      DashboardColors.secondaryBackground,
+    );
+    expect(disabledSurface.borderColor).toBe(DashboardColors.divider);
+    expect(disabledSurface.borderWidth).toBeGreaterThan(0);
+
+    await rerender(
+      <ThemeProvider>
+        <DashboardButton title="Primary action" onPress={onPress} />
+      </ThemeProvider>,
+    );
+
+    const enabledLabel = StyleSheet.flatten(
+      screen.getByText('Primary action').props.style,
+    );
+    const enabledSurface = StyleSheet.flatten(
+      screen.getByTestId('dashboard-button-surface').props.style,
+    );
+
+    expect(enabledLabel.color).toBe(DashboardColors.onAccent);
+    expect(enabledSurface.backgroundColor).toBeUndefined();
+    expect(enabledSurface.borderColor).toBe('transparent');
+    expect(
+      screen.getByTestId('dashboard-button-surface').props.colors,
+    ).toEqual([
+      processColor(DashboardColors.primaryAccent),
+      processColor(DashboardColors.primaryAccentSoft),
+    ]);
   });
 
   it('reports a busy state while loading', async () => {

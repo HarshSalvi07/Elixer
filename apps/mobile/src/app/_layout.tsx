@@ -30,6 +30,7 @@ function RootNavigator() {
         <Stack.Screen name="(onboarding)" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="coins" />
+        <Stack.Screen name="diet" />
       </Stack>
     </NavigationThemeProvider>
   );
