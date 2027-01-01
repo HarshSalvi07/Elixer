@@ -14,3 +14,7 @@ venv/
 .DS_Store
 supabase/.temp/
 .vitest/
+
+# Local food datasets (never commit raw or processed data)
+data/food-sources/
+data/processed/

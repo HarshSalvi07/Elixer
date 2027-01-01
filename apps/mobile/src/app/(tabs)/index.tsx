@@ -91,6 +91,12 @@ export default function HomeScreen() {
         onRetry: reload,
         onManage: () => router.push('/(tabs)/pois' as Href),
         onExplore: () => router.push(exploreTarget),
+        onOpenSelection: (selection) =>
+          router.push(
+            (selection.poi_catalogue?.name.trim().toLowerCase() === 'diet'
+              ? '/diet'
+              : '/(tabs)/pois') as Href,
+          ),
         onProfilePress: () => router.push('/(tabs)/profile' as Href),
       }}
     />

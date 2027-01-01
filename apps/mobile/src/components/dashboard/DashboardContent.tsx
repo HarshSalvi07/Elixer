@@ -46,6 +46,7 @@ export type DashboardViewModel = {
   onRetry: () => void;
   onManage: () => void;
   onExplore: () => void;
+  onOpenSelection?: (selection: UserPoiSelectionWithCatalogue) => void;
   onProfilePress: () => void;
 };
 
@@ -142,6 +143,7 @@ export function DashboardContent({
             onRetry={model.onRetry}
             onManage={model.onManage}
             onExplore={model.onExplore}
+            onOpenSelection={model.onOpenSelection}
           />
 
           <RoadmapPreview stages={model.stages} note={model.roadmapNote} />

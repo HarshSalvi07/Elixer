@@ -34,6 +34,7 @@ type InterestDomainSectionProps = {
   onRetry: () => void;
   onManage: () => void;
   onExplore: () => void;
+  onOpenSelection?: (selection: UserPoiSelectionWithCatalogue) => void;
 };
 
 const PRIORITY_ORDER: UserPoiPriority[] = ['high', 'medium', 'low'];
@@ -150,6 +151,7 @@ export function InterestDomainSection({
   onRetry,
   onManage,
   onExplore,
+  onOpenSelection,
 }: InterestDomainSectionProps) {
   const { dashboard, spacing } = useTheme();
   const { width } = useWindowDimensions();
@@ -249,7 +251,11 @@ export function InterestDomainSection({
                       >
                         <InterestDomainCard
                           selection={selection}
-                          onPress={onManage}
+                          onPress={
+                            onOpenSelection
+                              ? () => onOpenSelection(selection)
+                              : onManage
+                          }
                           variant={anchor ? 'anchor' : 'standard'}
                         />
                       </View>

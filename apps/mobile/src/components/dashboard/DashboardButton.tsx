@@ -55,12 +55,15 @@ export function DashboardButton({
   const isPrimary = variant === 'primary';
   const isSecondary = variant === 'secondary';
   const isHero = size === 'hero';
+  const isMutedPrimary = isPrimary && isDisabled;
 
-  const textColor = isPrimary
-    ? dashboard.onAccent
-    : isSecondary
-      ? dashboard.text
-      : dashboard.primaryAccent;
+  const textColor = isMutedPrimary
+    ? dashboard.textMuted
+    : isPrimary
+      ? dashboard.onAccent
+      : isSecondary
+        ? dashboard.text
+        : dashboard.primaryAccent;
 
   const surfaceStyle = [
     transition,
@@ -70,22 +73,26 @@ export function DashboardButton({
       borderRadius: isHero ? DashboardRadii.tile : DashboardRadii.control,
       paddingVertical: spacing.md,
       paddingHorizontal: isHero ? spacing['2xl'] : spacing.lg,
-      backgroundColor: isPrimary
-        ? undefined
-        : isSecondary
-          ? dashboard.elevated
-          : dashboard.secondaryBackground,
+      backgroundColor: isMutedPrimary
+        ? dashboard.secondaryBackground
+        : isPrimary
+          ? undefined
+          : isSecondary
+            ? dashboard.elevated
+            : dashboard.secondaryBackground,
       borderWidth:
         isPrimary || isSecondary ? DashboardBorders.hairline : 0,
-      borderColor: isPrimary
-        ? active
-          ? dashboard.highlight
-          : 'transparent'
-        : isSecondary
+      borderColor: isMutedPrimary
+        ? dashboard.divider
+        : isPrimary
           ? active
-            ? dashboard.primaryAccent
-            : dashboard.divider
-          : 'transparent',
+            ? dashboard.highlight
+            : 'transparent'
+          : isSecondary
+            ? active
+              ? dashboard.primaryAccent
+              : dashboard.divider
+            : 'transparent',
       gap: spacing.sm,
     },
     isPrimary ? DashboardShadows.button : null,
@@ -140,25 +147,30 @@ export function DashboardButton({
                   : 1,
             },
           ],
-          opacity: isDisabled
-            ? DashboardOpacity.disabled
-            : pressed
-              ? DashboardOpacity.pressed
-              : 1,
+          opacity: isMutedPrimary
+            ? 1
+            : isDisabled
+              ? DashboardOpacity.disabled
+              : pressed
+                ? DashboardOpacity.pressed
+                : 1,
         },
       ]}
     >
-      {isPrimary ? (
+      {isPrimary && !isMutedPrimary ? (
         <GradientView
           colors={DashboardGradients.accent}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={surfaceStyle}
+          testID="dashboard-button-surface"
         >
           {content}
         </GradientView>
       ) : (
-        <View style={surfaceStyle}>{content}</View>
+        <View style={surfaceStyle} testID="dashboard-button-surface">
+          {content}
+        </View>
       )}
     </Pressable>
   );
