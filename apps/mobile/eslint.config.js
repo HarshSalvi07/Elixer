@@ -9,6 +9,7 @@ module.exports = defineConfig([
       'dist/*',
       // Generated multi-megabyte catalogue data; linting its single-line literal exhausts the Node heap.
       'src/services/food-catalogue/food-catalogue.published.generated.ts',
+      'src/services/food-catalogue/food-catalogue.published.generated.entries/*.ts',
     ],
   },
   {

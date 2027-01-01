@@ -525,6 +525,62 @@ class ExportUsdaTestCatalogueTests(unittest.TestCase):
                 "SAFE_EXISTING_OUTPUT",
             )
 
+    def test_render_and_write_shard_large_catalogues_deterministically(self):
+        entries = [
+            {"index": index, "name": f"Food {index}'s \\ item"}
+            for index in range(exporter.ENTRIES_SHARD_SIZE + 1)
+        ]
+        published = {
+            "signoff": {"approvalStatus": exporter.APPROVED_APPROVAL_STATUS},
+            "sourceLicencePolicies": [],
+            "entries": entries,
+        }
+        rendered = exporter.render_published_module(published)
+        self.assertIn(
+            "from './food-catalogue.published.generated.entries/entries-000'",
+            rendered,
+        )
+        self.assertIn(
+            "from './food-catalogue.published.generated.entries/entries-001'",
+            rendered,
+        )
+        self.assertIn("...PUBLISHED_FOOD_CATALOGUE_ENTRY_SHARD_000,", rendered)
+        self.assertIn("...PUBLISHED_FOOD_CATALOGUE_ENTRY_SHARD_001,", rendered)
+        self.assertNotIn('"index":0', rendered)
+        self.assertEqual(rendered, exporter.render_published_module(published))
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            output_path = Path(temp_dir) / "published.ts"
+            shard_dir = Path(temp_dir) / "published.entries"
+            exporter.write_published_module(published, output_path)
+            shard_files = sorted(shard_dir.glob("entries-*.ts"))
+            self.assertEqual(
+                [path.name for path in shard_files],
+                ["entries-000.ts", "entries-001.ts"],
+            )
+            self.assertEqual(
+                output_path.read_text(encoding="utf-8"),
+                exporter.render_published_module(
+                    published,
+                    module_stem=output_path.stem,
+                ),
+            )
+            recovered = []
+            for path in shard_files:
+                chunk_text = path.read_text(encoding="utf-8")
+                payload = chunk_text.split(
+                    "export const ENTRIES = ", 1
+                )[1].rsplit(
+                    " as unknown as readonly CatalogueSearchEntry[];\n", 1
+                )[0]
+                recovered.extend(json.loads(payload))
+            self.assertEqual(recovered, entries)
+
+            stale = shard_dir / "entries-999.ts"
+            stale.write_text("stale", encoding="utf-8")
+            exporter.write_published_module(published, output_path)
+            self.assertFalse(stale.exists())
+
     def test_committed_manifest_is_approved_and_generated_module_matches(self):
         queue = read_json(exporter.TEST_QUEUE)
         ledger = read_json(exporter.TEST_DECISIONS_LEDGER)
@@ -606,9 +662,29 @@ class ExportUsdaTestCatalogueTests(unittest.TestCase):
             generated,
             exporter.render_published_module(published),
         )
+        shard_dir = (
+            exporter.OUTPUT_MODULE.parent
+            / f"{exporter.OUTPUT_MODULE.stem}.entries"
+        )
+        shard_files = sorted(shard_dir.glob("entries-*.ts"))
+        self.assertEqual(
+            len(shard_files),
+            (len(published["entries"]) + exporter.ENTRIES_SHARD_SIZE - 1)
+            // exporter.ENTRIES_SHARD_SIZE,
+        )
+        recovered = []
+        shard_texts = []
+        for path in shard_files:
+            chunk_text = path.read_text(encoding="utf-8")
+            shard_texts.append(chunk_text)
+            payload = chunk_text.split("export const ENTRIES = ", 1)[1].rsplit(
+                " as unknown as readonly CatalogueSearchEntry[];\n", 1
+            )[0]
+            recovered.extend(json.loads(payload))
+        self.assertEqual(recovered, published["entries"])
         self.assertIn("PUBLISHED_FOOD_CATALOGUE_APPROVAL_STATUS", generated)
         self.assertIn(exporter.APPROVED_APPROVAL_STATUS, generated)
-        self.assertIn('"published":true', generated)
+        self.assertIn('"published":true', "".join(shard_texts))
         self.assertIn('"approvalStatus":"approved_internal_test_only"', generated)
         self.assertIn('"approvedBy":"Dev-H"', generated)
         self.assertIn('"approvalRole":"Elixer Product Owner"', generated)
