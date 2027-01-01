@@ -91,8 +91,20 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Export web, Android, and iOS bundles
-        run: npm exec --workspace @elixer/mobile -- expo export --platform all --output-dir dist/ci-export
+      - name: Export web bundle
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: npm exec --workspace @elixer/mobile -- expo export --platform web --output-dir dist/ci-export/web --max-workers 1
+
+      - name: Export Android bundle
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: npm exec --workspace @elixer/mobile -- expo export --platform android --output-dir dist/ci-export/android --max-workers 2
+
+      - name: Export iOS bundle
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: npm exec --workspace @elixer/mobile -- expo export --platform ios --output-dir dist/ci-export/ios --max-workers 2
 
   database:
     name: SQL migrations and tests

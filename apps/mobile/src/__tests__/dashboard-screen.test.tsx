@@ -427,7 +427,7 @@ describe('Home dashboard screen', () => {
     expect(screen.queryByText(/%/)).toBeNull();
   });
 
-  it('opens interest management from a saved card', async () => {
+  it('opens the Diet food log from a saved Diet card', async () => {
     mockUseDashboardData.mockReturnValue(
       buildDashboardState({ profile, selections: [dietSelection] }),
     );
@@ -435,6 +435,18 @@ describe('Home dashboard screen', () => {
     await render(<HomeScreen />);
 
     await fireEvent.press(screen.getByLabelText('Open Diet'));
+
+    expect(mockPush).toHaveBeenCalledWith('/diet');
+  });
+
+  it('keeps other saved cards linked to interest management', async () => {
+    mockUseDashboardData.mockReturnValue(
+      buildDashboardState({ profile, selections: [sleepSelection] }),
+    );
+
+    await render(<HomeScreen />);
+
+    await fireEvent.press(screen.getByLabelText('Open Sleep'));
 
     expect(mockPush).toHaveBeenCalledWith('/(tabs)/pois');
   });
